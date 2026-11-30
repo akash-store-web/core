@@ -294,6 +294,13 @@ items = [
             descripcion="HU021. Clientas agrupadas por teléfono normalizado, con pedidos, monto acumulado y marca de "
                         "recurrente (2 o más pedidos confirmados, enviados o entregados).",
             eventos=codigo(200)),
+        req("Ranking de productos", "GET", "/admin/ventas/ranking-productos",
+            descripcion="HU020. Productos más vendidos del periodo (por unidades; empate por monto) con detalle por "
+                        "variante. Cuentan confirmados, enviados y entregados, por fecha de confirmación (Lima). "
+                        "422 si faltan fechas, inicio > fin, más de 12 meses o fechas futuras.",
+            eventos=codigo(200),
+            query=[{"key": "desde", "value": "2026-10-01", "description": "AAAA-MM-DD, obligatoria"},
+                   {"key": "hasta", "value": "2026-10-31", "description": "AAAA-MM-DD, obligatoria"}]),
     ]),
 ]
 
