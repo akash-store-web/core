@@ -77,7 +77,7 @@ export async function listarDistritos() {
   - agregarIds: distritos que pasan a esta zona (el backend los mueve si estaban en otra).
   - quitar: [{ id, nombre }] distritos que salen de la zona y quedan SIN cobertura.
 */
-export async function guardarDistritosDeZona(zonaId, agregarIds, quitar) {
+export async function guardarDistritosDeZona(zonaId, agregarIds, quitar, confirmarTraslado = false) {
   if (USE_MOCK) {
     await esperar();
     distritosMock.forEach((d) => {
@@ -88,9 +88,11 @@ export async function guardarDistritosDeZona(zonaId, agregarIds, quitar) {
   }
 
   if (agregarIds.length > 0) {
+    // 409 con detail objeto { mensaje, distritos } = hay que confirmar el traslado (HU026 E8).
+    // Lo captura EnviosAdmin, pregunta a la propietaria y reenvía con confirmarTraslado = true.
     await apiFetch(`/admin/zonas-envio/${zonaId}/distritos`, {
       method: 'PUT',
-      body: { distrito_ids: agregarIds },
+      body: { distrito_ids: agregarIds, confirmar_traslado: confirmarTraslado },
     });
   }
   for (const distrito of quitar) {
@@ -119,8 +121,20 @@ export async function listarDistritosPublicos() {
   return apiFetch('/envio/distritos');
 }
 
-// { distrito_id, distrito, con_cobertura, costo_envio }
-export async function consultarCostoEnvio(distritoId) {
+// GET /envio/tarifas (público, HU036 E2): solo distritos con cobertura, agrupados por costo.
+// → [{ costo: "8.00", distritos: [{ id, nombre }] }]
+export async function obtenerTarifasPublicas({ signal } = {}) {
+  if (USE_MOCK) {
+    await esperar(200);
+    return [{ costo: '10.00', distritos: [{ id: 1, nombre: 'Miraflores' }] }];
+  }
+  const datos = await pedirPublico('/envio/tarifas', { signal });
+  if (!Array.isArray(datos)) throw new Error('Respuesta inesperada de tarifas.');
+  return datos;
+}
+
+// { distrito_id, distrito, con_cobertura, costo_envio, total }. Con subtotal, el total lo calcula el servidor.
+export async function consultarCostoEnvio(distritoId, subtotal) {
   if (USE_MOCK) {
     await esperar(200);
     const distrito = distritosMock.find((d) => d.id === Number(distritoId));
@@ -132,7 +146,8 @@ export async function consultarCostoEnvio(distritoId) {
       costo_envio: conCobertura(distrito) ? zonaDe(distrito).costo : null,
     };
   }
-  return apiFetch(`/envio/costo?distrito_id=${distritoId}`);
+  const consulta = subtotal == null ? '' : `&subtotal=${Number(subtotal).toFixed(2)}`;
+  return pedirPublico(`/envio/costo?distrito_id=${distritoId}${consulta}`);
 }
 
 /* ------------------------------------------------------------------ */

@@ -5,6 +5,8 @@ import { useCarrito } from '../../context/carritoContext.js';
 import { agregarAlCarrito } from '../../services/carritoService.js';
 import { MAX_POR_LINEA } from '../../utils/carrito.js';
 import { soles } from '../../utils/formato.js';
+import { AVISAME_VISIBLE } from '../../services/avisameService.js';
+import AvisameAgotada from './AvisameAgotada.jsx';
 import BotonWhatsApp from './BotonWhatsApp.jsx';
 
 // ¿Qué se elige en este producto? El backend no lo indica, así que se deduce de la
@@ -280,6 +282,8 @@ function CompraProducto({ ficha }) {
         sinElegir={conSelector && !elegida}
         agotado={agotado}
       />
+
+      {AVISAME_VISIBLE && <AvisameAgotada variantes={variantes} />}
 
       {aviso && (
         <p

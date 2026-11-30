@@ -14,6 +14,12 @@ import HomePage from './pages/Home/HomePage.jsx';
 import CatalogoPage from './pages/Catalogo/CatalogoPage.jsx';
 import FichaProductoPage from './pages/Catalogo/FichaProductoPage.jsx';
 import PedidoPage from './pages/Pedido/PedidoPage.jsx';
+import EnviosInfoPage from './pages/Envios/EnviosInfoPage.jsx';
+import { AVISAME_VISIBLE } from './services/avisameService.js';
+import AvisameBajaPage from './pages/Catalogo/AvisameBajaPage.jsx';
+import DashboardAdmin from './pages/admin/Dashboard/DashboardAdmin.jsx';
+import RankingAdmin from './pages/admin/Ranking/RankingAdmin.jsx';
+import ClientasAdmin from './pages/admin/Clientas/ClientasAdmin.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import PublicLayout from './components/PublicLayout.jsx';
 import './App.css';
@@ -27,6 +33,8 @@ function App() {
         <Route path="/catalogo" element={<CatalogoPage />} />
         <Route path="/catalogo/:id" element={<FichaProductoPage />} />
         <Route path="/pedido" element={<PedidoPage />} />
+        <Route path="/envios" element={<EnviosInfoPage />} />
+        {AVISAME_VISIBLE && <Route path="/avisame/baja" element={<AvisameBajaPage />} />}
       </Route>
 
       <Route path="/admin" element={<Login />} />
@@ -96,6 +104,10 @@ function App() {
           </ProtectedRoute>
         }
       />
+      {/* Sprint 4: dashboard, ranking y clientas (HU038, HU020, HU021), conectados a la API real */}
+      <Route path="/adminPanel/dashboard" element={<ProtectedRoute><DashboardAdmin /></ProtectedRoute>} />
+      <Route path="/adminPanel/ranking" element={<ProtectedRoute><RankingAdmin /></ProtectedRoute>} />
+      <Route path="/adminPanel/clientas" element={<ProtectedRoute><ClientasAdmin /></ProtectedRoute>} />
     <Route
         path="/adminPanel/ventas"
         element={

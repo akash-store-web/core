@@ -13,12 +13,14 @@ import './EnviosAdmin.css';
 
 const REGEX_COSTO = /^\d+(\.\d{1,2})?$/;
 
-// Devuelve { error } o { costo: "10.00" }. El costo 0 es válido (envío gratis).
+// Devuelve { error } o { costo: "10.00" }. Siempre se cobra envío: de 0.01 a 999.99 (HU036 E5).
 function leerCosto(texto) {
   const limpio = texto.trim().replace(',', '.');
-  if (!limpio) return { error: 'Ingresa el costo (0 si el envío es gratis).' };
+  if (!limpio) return { error: 'Ingresa el costo del envío.' };
   if (!REGEX_COSTO.test(limpio)) return { error: 'Usa un monto válido, con hasta 2 decimales.' };
-  return { costo: Number(limpio).toFixed(2) };
+  const numero = Number(limpio);
+  if (numero < 0.01 || numero > 999.99) return { error: 'El costo debe estar entre 0.01 y 999.99.' };
+  return { costo: numero.toFixed(2) };
 }
 
 function validarZona(nombre, costoTexto) {
@@ -75,7 +77,7 @@ function FormularioZona({ zona, onGuardar, onCancelar, guardando, errorServidor 
         {errores.costo ? (
           <p className="PanelError">{errores.costo}</p>
         ) : (
-          <p className="EnvioAyuda">Usa 0 si el envío en esta zona es gratis.</p>
+          <p className="EnvioAyuda">Siempre se cobra envío: de 0.01 a 999.99.</p>
         )}
       </div>
 
@@ -259,10 +261,22 @@ function EnviosAdmin() {
   }
 
   async function handleAsignar(zona, agregarIds, quitar) {
-    const ok = await ejecutar(
-      () => guardarDistritosDeZona(zona.id, agregarIds, quitar),
-      `Distritos de «${zona.nombre}» actualizados.`,
-    );
+    // 409 con detail objeto { mensaje, distritos }: algún distrito ya está en otra zona (HU026 E8).
+    // Se pide confirmación mostrando de qué zona viene cada uno y se reenvía con confirmar_traslado.
+    const guardarConConfirmacion = async () => {
+      try {
+        await guardarDistritosDeZona(zona.id, agregarIds, quitar);
+      } catch (err) {
+        const traslado = err.status === 409 && err.detail && typeof err.detail === 'object' ? err.detail : null;
+        if (!traslado) throw err;
+        const lista = (traslado.distritos ?? []).map((d) => `${d.nombre} (hoy en «${d.zona_actual}»)`).join('\n');
+        if (!window.confirm(`Estos distritos ya pertenecen a otra zona y cambiarán su costo de envío:\n\n${lista}\n\n¿Moverlos a «${zona.nombre}»?`)) {
+          throw new Error('No se movió ningún distrito.', { cause: err });
+        }
+        await guardarDistritosDeZona(zona.id, agregarIds, quitar, true);
+      }
+    };
+    const ok = await ejecutar(guardarConConfirmacion, `Distritos de «${zona.nombre}» actualizados.`);
     if (ok) setAsignandoId(null);
   }
 
@@ -286,6 +300,10 @@ function EnviosAdmin() {
   }
 
   const sinCobertura = distritos.filter((d) => !d.con_cobertura).length;
+  // Zonas por costo ascendente (desempate por nombre)
+  const zonasOrdenadas = [...zonas].sort(
+    (a, b) => Number(a.costo) - Number(b.costo) || a.nombre.localeCompare(b.nombre, 'es'),
+  );
 
   return (
     <AdminLayout>
@@ -312,7 +330,7 @@ function EnviosAdmin() {
           </p>
 
           <ul className="ZonaLista">
-            {zonas.map((zona) => (
+            {zonasOrdenadas.map((zona) => (
               <li key={zona.id} className="ZonaItem">
                 <div className="ZonaCabecera">
                   <h2 className="ZonaNombre">{zona.nombre}</h2>
@@ -321,6 +339,11 @@ function EnviosAdmin() {
                 <p className="ProductoMeta">
                   {zona.num_distritos} {zona.num_distritos === 1 ? 'distrito' : 'distritos'} ·{' '}
                   {zona.activa ? 'Activa' : 'Inactiva'}
+                </p>
+                <p className="EnvioAyuda">
+                  {distritos.some((d) => d.zona_envio_id === zona.id)
+                    ? distritos.filter((d) => d.zona_envio_id === zona.id).map((d) => d.nombre).join(', ')
+                    : 'Sin distritos asignados.'}
                 </p>
                 {!zona.activa && (
                   <p className="EnvioAyuda">

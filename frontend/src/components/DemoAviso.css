@@ -1,0 +1,11 @@
+.DemoAviso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 3px 10px;
+  border: 1px dashed var(--color-marmol-beige);
+  border-radius: 999px;
+  font-size: 12px;
+  opacity: 0.85;
+}
