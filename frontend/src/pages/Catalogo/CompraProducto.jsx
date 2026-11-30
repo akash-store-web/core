@@ -5,6 +5,7 @@ import { useCarrito } from '../../context/carritoContext.js';
 import { agregarAlCarrito } from '../../services/carritoService.js';
 import { MAX_POR_LINEA } from '../../utils/carrito.js';
 import { soles } from '../../utils/formato.js';
+import { AVISAME_VISIBLE } from '../../services/avisameService.js';
 import AvisameAgotada from './AvisameAgotada.jsx';
 import BotonWhatsApp from './BotonWhatsApp.jsx';
 
@@ -282,7 +283,7 @@ function CompraProducto({ ficha }) {
         agotado={agotado}
       />
 
-      <AvisameAgotada variantes={variantes} />
+      {AVISAME_VISIBLE && <AvisameAgotada variantes={variantes} />}
 
       {aviso && (
         <p

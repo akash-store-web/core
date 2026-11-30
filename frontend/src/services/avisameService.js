@@ -3,7 +3,10 @@ import { ApiError } from './http.js';
 
 // DEMO (AKASH-228 / HU022): true = datos de ejemplo, en memoria.
 export const USAR_DATOS_DEMO = true;
-const esperar = (ms = 350) => new Promise((r) => setTimeout(r, ms));
+// «Avísame» aún no tiene backend: queda oculto en la tienda salvo VITE_DEMO_AVISAME=true (apagado por defecto).
+export const AVISAME_VISIBLE = import.meta.env.VITE_DEMO_AVISAME === 'true';
+
+const esperar =(ms = 350) => new Promise((r) => setTimeout(r, ms));
 
 const suscritos = new Set();
 
