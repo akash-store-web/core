@@ -2413,6 +2413,48 @@
               }
             }
           ]
+        },
+        {
+          "name": "Ranking de productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/ventas/ranking-productos?desde=2026-10-01&hasta=2026-10-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "ventas",
+                "ranking-productos"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-10-01",
+                  "description": "AAAA-MM-DD, obligatoria"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-10-31",
+                  "description": "AAAA-MM-DD, obligatoria"
+                }
+              ]
+            },
+            "description": "HU020. Productos más vendidos del periodo (por unidades; empate por monto) con detalle por variante. Cuentan confirmados, enviados y entregados, por fecha de confirmación (Lima). 422 si faltan fechas, inicio > fin, más de 12 meses o fechas futuras."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

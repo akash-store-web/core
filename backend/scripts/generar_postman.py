@@ -290,6 +290,13 @@ items = [
             eventos=codigo(200),
             query=[{"key": "anio", "value": "", "description": "opcional, junto con mes (p. ej. 2026)"},
                    {"key": "mes", "value": "", "description": "opcional, 1 a 12"}]),
+        req("Ranking de productos", "GET", "/admin/ventas/ranking-productos",
+            descripcion="HU020. Productos más vendidos del periodo (por unidades; empate por monto) con detalle por "
+                        "variante. Cuentan confirmados, enviados y entregados, por fecha de confirmación (Lima). "
+                        "422 si faltan fechas, inicio > fin, más de 12 meses o fechas futuras.",
+            eventos=codigo(200),
+            query=[{"key": "desde", "value": "2026-10-01", "description": "AAAA-MM-DD, obligatoria"},
+                   {"key": "hasta", "value": "2026-10-31", "description": "AAAA-MM-DD, obligatoria"}]),
     ]),
 ]
 
