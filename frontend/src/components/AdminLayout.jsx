@@ -30,7 +30,6 @@ const SECCIONES = [
     titulo: 'Configuración',
     enlaces: [
       { to: '/adminPanel/envios', texto: 'Envíos', icono: 'envios' },
-      { to: '/adminPanel/tarifas-envio', texto: 'Tarifas por distrito', icono: 'envios' },
     ],
   },
 ];

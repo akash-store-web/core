@@ -300,6 +300,10 @@ function EnviosAdmin() {
   }
 
   const sinCobertura = distritos.filter((d) => !d.con_cobertura).length;
+  // Zonas por costo ascendente (desempate por nombre)
+  const zonasOrdenadas = [...zonas].sort(
+    (a, b) => Number(a.costo) - Number(b.costo) || a.nombre.localeCompare(b.nombre, 'es'),
+  );
 
   return (
     <AdminLayout>
@@ -326,7 +330,7 @@ function EnviosAdmin() {
           </p>
 
           <ul className="ZonaLista">
-            {zonas.map((zona) => (
+            {zonasOrdenadas.map((zona) => (
               <li key={zona.id} className="ZonaItem">
                 <div className="ZonaCabecera">
                   <h2 className="ZonaNombre">{zona.nombre}</h2>
@@ -335,6 +339,11 @@ function EnviosAdmin() {
                 <p className="ProductoMeta">
                   {zona.num_distritos} {zona.num_distritos === 1 ? 'distrito' : 'distritos'} ·{' '}
                   {zona.activa ? 'Activa' : 'Inactiva'}
+                </p>
+                <p className="EnvioAyuda">
+                  {distritos.some((d) => d.zona_envio_id === zona.id)
+                    ? distritos.filter((d) => d.zona_envio_id === zona.id).map((d) => d.nombre).join(', ')
+                    : 'Sin distritos asignados.'}
                 </p>
                 {!zona.activa && (
                   <p className="EnvioAyuda">

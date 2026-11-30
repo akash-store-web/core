@@ -30,7 +30,8 @@ function ClientasAdmin() {
       </div>
       {datos && !datos.sin_clientas && (
         <p className="KpiDetalle" style={{ marginBottom: 12 }}>
-          {datos.total_clientas} clientas · {datos.total_recurrentes} recurrentes
+          {datos.total_clientas} {datos.total_clientas === 1 ? 'clienta' : 'clientas'} · {datos.total_recurrentes}{' '}
+          {datos.total_recurrentes === 1 ? 'recurrente' : 'recurrentes'}
         </p>
       )}
 
