@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from '../../../components/AdminLayout.jsx';
-import DemoAviso from '../../../components/DemoAviso.jsx';
-import { USAR_DATOS_DEMO, listarClientas } from '../../../services/clientasService.js';
-import { fechaCorta, soles } from '../../../utils/formato.js';
+import { listarClientas } from '../../../services/clientasService.js';
+import { soles } from '../../../utils/formato.js';
 import '../PanelAdmin/PanelAdmin.css';
 import '../Dashboard/Dashboard.css';
+
+// "2026-11-20T15:00:00Z" → "20/11/2026" en hora de Lima
+const fechaLima = (iso) =>
+  new Date(iso).toLocaleDateString('es-PE', { timeZone: 'America/Lima', day: '2-digit', month: '2-digit', year: 'numeric' });
 
 function ClientasAdmin() {
   const [datos, setDatos] = useState(null);
@@ -25,7 +28,11 @@ function ClientasAdmin() {
       <div className="PanelCabecera">
         <h1 className="PanelTitulo">Clientas</h1>
       </div>
-      {USAR_DATOS_DEMO && <DemoAviso />}
+      {datos && !datos.sin_clientas && (
+        <p className="KpiDetalle" style={{ marginBottom: 12 }}>
+          {datos.total_clientas} clientas · {datos.total_recurrentes} recurrentes
+        </p>
+      )}
 
       {!datos && !error && <p className="PanelEstado">Cargando clientas...</p>}
       {error && <p className="PanelError" role="alert">{error}</p>}
@@ -39,9 +46,9 @@ function ClientasAdmin() {
                 {c.nombre}{' '}
                 {c.recurrente && <span className="Etiqueta Etiqueta--recurrente">Recurrente</span>}
               </span>
-              <span className="ClientaMonto">{soles(c.monto_total)}</span>
+              <span className="ClientaMonto">{soles(c.monto_acumulado)}</span>
               <span className="ClientaMeta">
-                {c.pedidos === 1 ? '1 pedido' : `${c.pedidos} pedidos`} · {c.telefono} · último: {fechaCorta(c.ultimo_pedido)}
+                {c.pedidos === 1 ? '1 pedido' : `${c.pedidos} pedidos`} · {c.telefono} · último: {fechaLima(c.ultimo_pedido)}
               </span>
             </li>
           ))}

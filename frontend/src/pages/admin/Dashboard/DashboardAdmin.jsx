@@ -1,15 +1,41 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from '../../../components/AdminLayout.jsx';
-import DemoAviso from '../../../components/DemoAviso.jsx';
-import { USAR_DATOS_DEMO, obtenerDashboard } from '../../../services/dashboardService.js';
+import { obtenerDashboard } from '../../../services/dashboardService.js';
 import { nombreMes } from '../../../services/ventasService.js';
 import { soles } from '../../../utils/formato.js';
 import '../PanelAdmin/PanelAdmin.css';
 import './Dashboard.css';
 
-const TEXTO_SEMAFORO = { verde: 'Bien', ambar: 'Atención', rojo: 'Urgente' };
+const TEXTO_SEMAFORO = { verde: 'Bien', ambar: 'Atención', rojo: 'Urgente', gris: 'Sin comparar' };
 
-// Variación porcentual respecto al periodo anterior (null si no hay base de comparación)
+/*
+  Semáforo (HU038 E2). El backend no lo calcula y los umbrales del PO aún no están definidos:
+  estos son PROVISIONALES. Cuando el PO los fije, basta con cambiar las constantes.
+*/
+const UMBRALES = {
+  variacionAmbar: -10, // ventas/ticket: ≥ 0 % verde; entre -10 % y 0 % ámbar; menos de -10 % rojo
+  pendientesVerde: 2, // ≤ 2 verde; ≤ 5 ámbar; más rojo
+  pendientesAmbar: 5,
+  stockAmbar: 3, // 0 verde; ≤ 3 variantes ámbar; más rojo
+};
+
+function semaforoVariacion(pct) {
+  if (pct === null) return 'gris';
+  if (pct >= 0) return 'verde';
+  return pct >= UMBRALES.variacionAmbar ? 'ambar' : 'rojo';
+}
+
+function semaforoPendientes(n) {
+  if (n <= UMBRALES.pendientesVerde) return 'verde';
+  return n <= UMBRALES.pendientesAmbar ? 'ambar' : 'rojo';
+}
+
+function semaforoStock(n) {
+  if (n === 0) return 'verde';
+  return n <= UMBRALES.stockAmbar ? 'ambar' : 'rojo';
+}
+
+// Variación porcentual (null si no hay base de comparación)
 function variacion(actual, anterior) {
   const base = Number(anterior);
   if (!base) return null;
@@ -17,7 +43,7 @@ function variacion(actual, anterior) {
 }
 
 function textoVariacion(v, anteriorTexto) {
-  if (v === null) return 'Sin mes anterior con qué comparar';
+  if (v === null) return `Sin ventas en ${anteriorTexto} con qué comparar`;
   const signo = v > 0 ? '▲' : v < 0 ? '▼' : '=';
   return `${signo} ${Math.abs(v).toFixed(0)}% vs ${anteriorTexto}`;
 }
@@ -83,46 +109,48 @@ function DashboardAdmin() {
     };
   }, []);
 
-  const sinVentas = datos && Number(datos.ventas_mes) === 0;
-  const mesAnterior = datos ? nombreMes(datos.mes.mes === 1 ? datos.mes.anio - 1 : datos.mes.anio, datos.mes.mes === 1 ? 12 : datos.mes.mes - 1) : '';
+  const anterior = datos?.ventas.mes_anterior;
+  const mesAnterior = anterior ? nombreMes(anterior.anio, anterior.mes) : '';
+  // variacion_pct viene del backend como texto ("32.26") o null; el ticket se compara aquí
+  const pctVentas = datos && datos.ventas.variacion_pct !== null ? Number(datos.ventas.variacion_pct) : null;
+  const pctTicket = datos ? variacion(datos.ticket_promedio.actual, datos.ticket_promedio.mes_anterior) : null;
 
   return (
     <AdminLayout>
       <div className="PanelCabecera">
         <h1 className="PanelTitulo">Dashboard</h1>
       </div>
-      {USAR_DATOS_DEMO && <DemoAviso />}
 
       {!datos && !error && <p className="PanelEstado">Cargando indicadores...</p>}
       {error && <p className="PanelError" role="alert">{error}</p>}
 
       {datos && (
         <>
-          {sinVentas && <p className="PanelEstado">Aún no hay ventas confirmadas este mes.</p>}
+          {datos.sin_ventas && <p className="PanelEstado">{datos.mensaje}</p>}
           <ul className="KpiTarjetas">
             <Tarjeta
               titulo="Ventas del mes"
-              valor={soles(datos.ventas_mes)}
-              detalle={textoVariacion(variacion(datos.ventas_mes, datos.ventas_mes_anterior), mesAnterior)}
-              color={datos.semaforo.ventas}
+              valor={soles(datos.ventas.actual.total)}
+              detalle={textoVariacion(pctVentas, mesAnterior)}
+              color={semaforoVariacion(pctVentas)}
             />
             <Tarjeta
               titulo="Ticket promedio"
-              valor={soles(datos.ticket_promedio)}
-              detalle={textoVariacion(variacion(datos.ticket_promedio, datos.ticket_promedio_anterior), mesAnterior)}
-              color={datos.semaforo.ticket}
+              valor={soles(datos.ticket_promedio.actual)}
+              detalle={textoVariacion(pctTicket, mesAnterior)}
+              color={semaforoVariacion(pctTicket)}
             />
             <Tarjeta
               titulo="Pedidos por confirmar"
               valor={datos.pedidos_pendientes}
               detalle="Esperan tu confirmación"
-              color={datos.semaforo.pendientes}
+              color={semaforoPendientes(datos.pedidos_pendientes)}
             />
             <Tarjeta
               titulo="Stock bajo"
-              valor={datos.productos_stock_bajo}
-              detalle="Productos por reponer"
-              color={datos.semaforo.stock}
+              valor={datos.stock_bajo.total}
+              detalle={`Variantes con ${datos.stock_bajo.umbral} o menos`}
+              color={semaforoStock(datos.stock_bajo.total)}
             />
           </ul>
 
@@ -130,6 +158,24 @@ function DashboardAdmin() {
             <h2 id="grafico-titulo" className="KpiGrafico__titulo">Ventas por semana (S/)</h2>
             <GraficoSemanas semanas={datos.ventas_por_semana} />
           </section>
+
+          {datos.stock_bajo.variantes.length > 0 && (
+            <section className="KpiGrafico KpiStock" aria-labelledby="stock-titulo">
+              <h2 id="stock-titulo" className="KpiGrafico__titulo">Por reponer</h2>
+              <ul className="RankingVariantes">
+                {datos.stock_bajo.variantes.map((v) => (
+                  <li key={v.variante_id}>
+                    <span>{v.producto} · {v.variante}</span>
+                    <strong>{v.existencias === 0 ? 'Agotada' : `${v.existencias} uds.`}</strong>
+                  </li>
+                ))}
+              </ul>
+              {datos.stock_bajo.total > datos.stock_bajo.variantes.length && (
+                <p className="KpiDetalle">Se muestran {datos.stock_bajo.variantes.length} de {datos.stock_bajo.total}.</p>
+              )}
+            </section>
+          )}
+          <p className="KpiDetalle KpiNota">Colores provisionales: los umbrales finales los define el PO.</p>
         </>
       )}
     </AdminLayout>

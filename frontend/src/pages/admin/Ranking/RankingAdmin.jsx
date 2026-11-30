@@ -1,19 +1,19 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from '../../../components/AdminLayout.jsx';
-import DemoAviso from '../../../components/DemoAviso.jsx';
-import { USAR_DATOS_DEMO, obtenerRanking } from '../../../services/rankingService.js';
+import { obtenerRanking } from '../../../services/rankingService.js';
 import { soles } from '../../../utils/formato.js';
 import '../PanelAdmin/PanelAdmin.css';
 import '../Dashboard/Dashboard.css';
 
-const aISO = (f) => f.toLocaleDateString('en-CA');
+// El backend cuenta los días en hora de Lima: hoy y los atajos se calculan igual (no con la hora del navegador).
+const hoyLima = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' });
 
-// Periodo que termina hoy y empieza hace `dias` días (atajos del selector)
+// Periodo que termina hoy (Lima) y empieza hace `dias` días (atajos del selector)
 function ultimosDias(dias) {
-  const hoy = new Date();
-  const inicio = new Date();
-  inicio.setDate(hoy.getDate() - (dias - 1));
-  return { desde: aISO(inicio), hasta: aISO(hoy) };
+  const hasta = hoyLima();
+  const inicio = new Date(`${hasta}T00:00:00Z`);
+  inicio.setUTCDate(inicio.getUTCDate() - (dias - 1));
+  return { desde: inicio.toISOString().slice(0, 10), hasta };
 }
 
 function RankingAdmin() {
@@ -59,7 +59,6 @@ function RankingAdmin() {
       <div className="PanelCabecera">
         <h1 className="PanelTitulo">Productos más pedidos</h1>
       </div>
-      {USAR_DATOS_DEMO && <DemoAviso />}
 
       <div className="RankingFiltros">
         <label>
@@ -68,7 +67,7 @@ function RankingAdmin() {
         </label>
         <label>
           Hasta
-          <input type="date" className="PanelSelect" value={periodo.hasta} max={aISO(new Date())} onChange={(e) => cambiar('hasta', e.target.value)} />
+          <input type="date" className="PanelSelect" value={periodo.hasta} max={hoyLima()} onChange={(e) => cambiar('hasta', e.target.value)} />
         </label>
         <div className="RankingAtajos">
           <button type="button" className="PanelBotonSecundario" onClick={() => atajo(7)}>7 días</button>

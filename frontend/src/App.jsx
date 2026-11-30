@@ -14,6 +14,7 @@ import HomePage from './pages/Home/HomePage.jsx';
 import CatalogoPage from './pages/Catalogo/CatalogoPage.jsx';
 import FichaProductoPage from './pages/Catalogo/FichaProductoPage.jsx';
 import PedidoPage from './pages/Pedido/PedidoPage.jsx';
+import EnviosInfoPage from './pages/Envios/EnviosInfoPage.jsx';
 import AvisameBajaPage from './pages/Catalogo/AvisameBajaPage.jsx';
 import DashboardAdmin from './pages/admin/Dashboard/DashboardAdmin.jsx';
 import RankingAdmin from './pages/admin/Ranking/RankingAdmin.jsx';
@@ -32,6 +33,7 @@ function App() {
         <Route path="/catalogo" element={<CatalogoPage />} />
         <Route path="/catalogo/:id" element={<FichaProductoPage />} />
         <Route path="/pedido" element={<PedidoPage />} />
+        <Route path="/envios" element={<EnviosInfoPage />} />
         <Route path="/avisame/baja" element={<AvisameBajaPage />} />
       </Route>
 
