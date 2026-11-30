@@ -2413,6 +2413,35 @@
               }
             }
           ]
+        },
+        {
+          "name": "Dashboard de indicadores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "dashboard"
+              ]
+            },
+            "description": "HU038. Mes en curso (Lima): ventas vs mes anterior, ticket promedio, pedidos pendientes, variantes con stock bajo y ventas por semana. Sin ventas: sin_ventas true y mensaje."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

@@ -487,6 +487,37 @@ Sin ventas: `200` con montos `"0.00"`, `"sin_ventas": true` y `"mensaje": "No hu
 
 ---
 
+## Panel: dashboard de indicadores 🔒 (HU038)
+
+### `GET /admin/dashboard`
+Sin parámetros: siempre el **mes en curso en hora de Lima**. Reutiliza el cálculo de ventas de HU019 (una venta cuenta en el mes en que se confirmó; solo `confirmado`, `enviado` o `entregado`).
+- `ventas.actual` / `ventas.mes_anterior`: mismo formato que `GET /admin/ventas/mes`. `variacion_pct` = (total actual − total anterior) / total anterior × 100; `null` si el mes anterior no tuvo ventas.
+- `ticket_promedio`: total (productos + envío) / pedidos del mes; `"0.00"` sin ventas.
+- `pedidos_pendientes`: pedidos en estado `pendiente` hoy (de cualquier mes).
+- `stock_bajo`: variantes **activas** con `existencias <= umbral` (incluye las agotadas), de menos a más existencias. El umbral es la constante `UMBRAL_STOCK_BAJO = 3` de `services/dashboard.py`; la lista se corta en `limite` (20) y `total` cuenta todas.
+- `ventas_por_semana`: una entrada por semana del mes (semana 1 = días 1–7, 2 = 8–14, …; la última puede ser más corta; siempre vienen todas, con `0` si no hubo ventas) para el gráfico de tendencia.
+- Sin ventas en el mes: `sin_ventas: true` y `mensaje` ("No hubo ventas confirmadas en noviembre de 2026"); los montos van en `"0.00"`.
+- **El semáforo (verde/ámbar/rojo) no lo calcula el backend**: los umbrales del PO aún no están definidos; el frontend los aplica sobre estos números.
+```json
+{"anio": 2026, "mes": 11,
+ "ventas": {"actual": {"anio": 2026, "mes": 11, "pedidos": 3, "total_productos": "175.00", "total_envio": "30.00",
+                       "total": "205.00"},
+            "mes_anterior": {"anio": 2026, "mes": 10, "pedidos": 2, "total_productos": "130.00",
+                             "total_envio": "25.00", "total": "155.00"},
+            "variacion_pct": "32.26"},
+ "ticket_promedio": {"actual": "68.33", "mes_anterior": "77.50"},
+ "pedidos_pendientes": 2,
+ "stock_bajo": {"umbral": 3, "total": 1, "limite": 20,
+                "variantes": [{"variante_id": 3, "producto_id": 1, "producto": "Anillo de plata 925 con piedra",
+                               "variante": "Cuarzo", "existencias": 2}]},
+ "ventas_por_semana": [{"semana": 1, "desde": "2026-11-01", "hasta": "2026-11-07", "pedidos": 1, "total": "100.00"},
+                       {"semana": 5, "desde": "2026-11-29", "hasta": "2026-11-30", "pedidos": 1, "total": "50.00"}],
+ "sin_ventas": false, "mensaje": null}
+```
+**Errores**: `401` sin token o con token inválido.
+
+---
+
 ## Público: enviar el pedido por WhatsApp (HU010, HU035)
 
 ### `POST /pedidos` — registrar el pedido

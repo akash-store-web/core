@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import CORS_ORIGINS
 from app.routers.admin_compras import router as admin_compras_router
+from app.routers.admin_dashboard import router as admin_dashboard_router
 from app.routers.admin_envios import router as admin_envios_router
 from app.routers.admin_imagenes import router as admin_imagenes_router
 from app.routers.admin_intenciones import router as admin_intenciones_router
@@ -30,6 +31,7 @@ app.include_router(admin_intenciones_router)
 app.include_router(admin_envios_router)
 app.include_router(admin_pedidos_router)
 app.include_router(admin_ventas_router)
+app.include_router(admin_dashboard_router)
 app.include_router(envio_router)
 app.include_router(catalogo_router)
 app.include_router(carrito_router)
