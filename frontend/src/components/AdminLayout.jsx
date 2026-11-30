@@ -17,6 +17,9 @@ const SECCIONES = [
       { to: '/adminPanel', texto: 'Productos', icono: 'productos', activoSi: (ruta) => ruta === '/adminPanel' || ruta.startsWith('/adminPanel/productos') },
       { to: '/adminPanel/pedidos', texto: 'Pedidos', icono: 'pedidos', conContador: true },
       { to: '/adminPanel/ventas', texto: 'Ventas del mes', icono: 'ventas' },
+      { to: '/adminPanel/dashboard', texto: 'Dashboard', icono: 'dashboard' },
+      { to: '/adminPanel/ranking', texto: 'Más pedidos', icono: 'ranking' },
+      { to: '/adminPanel/clientas', texto: 'Clientas', icono: 'clientas' },
     ],
   },
   {
@@ -25,7 +28,10 @@ const SECCIONES = [
   },
   {
     titulo: 'Configuración',
-    enlaces: [{ to: '/adminPanel/envios', texto: 'Envíos', icono: 'envios' }],
+    enlaces: [
+      { to: '/adminPanel/envios', texto: 'Envíos', icono: 'envios' },
+      { to: '/adminPanel/tarifas-envio', texto: 'Tarifas por distrito', icono: 'envios' },
+    ],
   },
 ];
 
@@ -35,6 +41,9 @@ const ICONOS = {
   compras: 'M3 4h3l2 11h11l2-8H7 M10 20a1 1 0 1 0 0-.01 M17 20a1 1 0 1 0 0-.01',
   envios: 'M3 7h11v9H3Z M14 10h4l3 3v3h-7 M7 19a2 2 0 1 0 0-.01 M17 19a2 2 0 1 0 0-.01',
   ventas: 'M5 20V12 M12 20V5 M19 20v-9',
+  dashboard: 'M4 4h7v7H4Z M13 4h7v4h-7Z M13 10h7v10h-7Z M4 13h7v7H4Z',
+  ranking: 'M4 20h4v-7H4Z M10 20h4V4h-4Z M16 20h4v-10h-4Z',
+  clientas: 'M9 11a3 3 0 1 0 0-.01 M3 20c0-3 3-5 6-5s6 2 6 5 M17 8a2.5 2.5 0 1 1 0 5 M18 15c2 .4 3 2 3 4',
   tienda: 'M14 4h6v6 M20 4l-9 9 M18 14v5H5V6h5',
   salir: 'M15 4h4v16h-4 M10 8l-4 4 4 4 M6 12h10',
 };
