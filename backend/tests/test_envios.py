@@ -48,7 +48,7 @@ def test_validaciones_de_zona(client, auth):
     assert client.post("/admin/zonas-envio", json={"nombre": " ", "costo": "5"}, headers=auth).status_code == 422
     assert client.post("/admin/zonas-envio", json={"nombre": "Lima", "costo": "-1"}, headers=auth).status_code == 422
     assert client.post("/admin/zonas-envio", json={"nombre": "Lima", "costo": "5.555"}, headers=auth).status_code == 422
-    assert client.post("/admin/zonas-envio", json={"nombre": "Recojo", "costo": "0"}, headers=auth).status_code == 201
+    assert client.post("/admin/zonas-envio", json={"nombre": "Recojo", "costo": "0"}, headers=auth).status_code == 422
     assert client.put("/admin/zonas-envio/99", json=LIMA, headers=auth).status_code == 404
 
 

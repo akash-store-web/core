@@ -6,14 +6,15 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 Nombre = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 # T-07 (HU026 E7): nombre de zona de 3 a 60 caracteres y costo de 0.00 a 999.99.
 NombreZona = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=60)]
-Costo = Annotated[Decimal, Field(ge=0, le=Decimal("999.99"), max_digits=10, decimal_places=2)]
+# HU036 E5: el envío siempre se cobra, así que el costo va de 0.01 a 999.99 (no existe envío gratis).
+Costo = Annotated[Decimal, Field(gt=0, le=Decimal("999.99"), max_digits=10, decimal_places=2)]
 
 
 # --- Panel (HU026) ---
 
 class ZonaEnvioIn(BaseModel):
     nombre: NombreZona = Field(examples=["Lima — motorizado"])
-    costo: Costo = Field(examples=["10.00"])  # 0 = envío gratis en esa zona
+    costo: Costo = Field(examples=["10.00"])  # mayor que 0: no existe envío gratis
     activa: bool = True
 
 
@@ -65,3 +66,15 @@ class CostoEnvioOut(BaseModel):
     distrito: str
     con_cobertura: bool
     costo_envio: Decimal | None = Field(examples=["10.00"])
+    # Solo si se envía `subtotal` y hay cobertura: subtotal + costo_envio, calculado por el servidor.
+    total: Decimal | None = Field(None, examples=["35.00"])
+
+
+class DistritoTarifa(BaseModel):
+    id: int
+    nombre: str
+
+
+class TarifaEnvioOut(BaseModel):
+    costo: Decimal = Field(examples=["8.00"])
+    distritos: list[DistritoTarifa]

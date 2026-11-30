@@ -6,7 +6,9 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.models.distrito import Distrito
 from app.models.zona_envio import ZonaEnvio
-from app.schemas.envio import AsignarDistritosIn, DistritoIn, ZonaEnvioIn, ZonaEnvioOut
+from app.schemas.envio import (
+    AsignarDistritosIn, DistritoIn, DistritoTarifa, TarifaEnvioOut, ZonaEnvioIn, ZonaEnvioOut,
+)
 
 
 # --- Zonas ---
@@ -143,6 +145,16 @@ def obtener_distrito(db: Session, distrito_id: int) -> Distrito:
 def costo_envio(distrito: Distrito) -> Decimal | None:
     """Costo vigente del distrito, o None si no tiene cobertura (sin zona o zona inactiva)."""
     return distrito.zona.costo if distrito.con_cobertura else None
+
+
+def listar_tarifas(db: Session) -> list[TarifaEnvioOut]:
+    """HU036 E2: solo los distritos con cobertura, agrupados por costo (menor a mayor) y por nombre."""
+    grupos: dict[Decimal, list[DistritoTarifa]] = {}
+    for distrito in listar_distritos(db):  # ya viene ordenado por nombre
+        costo = costo_envio(distrito)
+        if costo is not None:
+            grupos.setdefault(costo, []).append(DistritoTarifa(id=distrito.id, nombre=distrito.nombre))
+    return [TarifaEnvioOut(costo=costo, distritos=grupos[costo]) for costo in sorted(grupos)]
 
 
 def calcular_costo_envio(db: Session, distrito_id: int) -> Decimal:
