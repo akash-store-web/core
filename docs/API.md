@@ -381,7 +381,7 @@ Errores: `409` ya tiene 5 · `413` > 5 MB · `415` no es JPG/PNG/WEBP.
 | Ruta | Cuerpo | Nota |
 |---|---|---|
 | `GET /admin/zonas-envio` | — | `[{"id":1,"nombre":"Lima — motorizado","costo":"10.00","activa":true,"num_distritos":1,"distritos_sin_cobertura":null}]` |
-| `POST /admin/zonas-envio` → 201 | `{"nombre":"Lima — motorizado","costo":"10.00","activa":true}` | nombre de 3 a 60 caracteres y **único** (`409`); `costo` de 0.00 a 999.99 (0 = gratis) |
+| `POST /admin/zonas-envio` → 201 | `{"nombre":"Lima — motorizado","costo":"10.00","activa":true}` | nombre de 3 a 60 caracteres y **único** (`409`); `costo` de **0.01 a 999.99** (siempre se cobra envío: `0` o negativo → `422`; no existe envío gratis) |
 | `PUT /admin/zonas-envio/{id}` | igual | `activa:false` deja de atender la zona sin borrarla; la respuesta trae `distritos_sin_cobertura` (cuántos distritos se quedan sin envío) |
 | `PUT /admin/zonas-envio/{id}/distritos` | `{"distrito_ids":[1,2,3], "confirmar_traslado": false}` | pasa esos distritos a la zona; si alguno ya está en **otra** zona → `409` (ver abajo) |
 | `GET /admin/distritos?zona_envio_id=&sin_zona=true` | — | `[{"id":1,"nombre":"Miraflores","zona_envio_id":1,"con_cobertura":true}]` |
@@ -732,4 +732,13 @@ El carrito vive en el navegador (por ejemplo, en `localStorage`). Antes de mostr
 ```json
 {"distrito_id": 1, "distrito": "Miraflores", "con_cobertura": true, "costo_envio": "10.00"}
 ```
-`con_cobertura: false` → avisar que no hay envío a ese distrito. El envío a provincia está pendiente de decisión (AKASH-73).
+Opcional `?subtotal=17.00` (0 a 999999.99, 2 decimales): añade `"total": "25.00"` = subtotal + costo, calculado por el servidor (`null` sin `subtotal` o sin cobertura).
+Una zona inactiva, sin distritos o con costo 0 (dato antiguo) **no da cobertura** (no hay envío gratis).
+`con_cobertura: false` → avisar que no hay envío a ese distrito y sugerir coordinar por WhatsApp (`POST /pedidos` responde `422` con ese texto). El envío a provincia está pendiente de decisión (AKASH-73).
+
+### `GET /envio/tarifas`
+Información de envíos (HU036 E2): solo distritos **con cobertura** (zona activa), agrupados por costo de menor a mayor y por nombre.
+```json
+[{"costo": "8.00", "distritos": [{"id": 1, "nombre": "La Molina"}]},
+ {"costo": "10.00", "distritos": [{"id": 4, "nombre": "Ate"}, {"id": 3, "nombre": "Surco"}]}]
+```

@@ -15,4 +15,5 @@ class Distrito(Base):
 
     @property
     def con_cobertura(self) -> bool:
-        return self.zona is not None and self.zona.activa
+        # HU036 E5: siempre se cobra envío; una zona con costo 0 (dato antiguo) no cuenta como envío gratis.
+        return self.zona is not None and self.zona.activa and self.zona.costo > 0

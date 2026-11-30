@@ -791,6 +791,38 @@
               }
             }
           ]
+        },
+        {
+          "name": "Tarifas de envío por costo (HU036)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/envio/tarifas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "envio",
+                "tarifas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ],
       "auth": {

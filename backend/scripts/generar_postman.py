@@ -145,6 +145,7 @@ items = [
         req("Distritos con costo", "GET", "/envio/distritos", publico=True, eventos=codigo(200)),
         req("Costo de envío de un distrito", "GET", "/envio/costo", publico=True, eventos=codigo(200),
             query=[{"key": "distrito_id", "value": "{{distrito_id}}"}]),
+        req("Tarifas de envío por costo (HU036)", "GET", "/envio/tarifas", publico=True, eventos=codigo(200)),
     ], publico=True),
     carpeta("4. Panel: productos 🔒", "Requiere haber ejecutado **1. Auth / Login**.", [
         req("Categorías (desplegable)", "GET", "/admin/categorias", eventos=codigo(200)),
