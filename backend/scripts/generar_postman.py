@@ -290,6 +290,10 @@ items = [
             eventos=codigo(200),
             query=[{"key": "anio", "value": "", "description": "opcional, junto con mes (p. ej. 2026)"},
                    {"key": "mes", "value": "", "description": "opcional, 1 a 12"}]),
+        req("Clientas recurrentes", "GET", "/admin/clientas",
+            descripcion="HU021. Clientas agrupadas por teléfono normalizado, con pedidos, monto acumulado y marca de "
+                        "recurrente (2 o más pedidos confirmados, enviados o entregados).",
+            eventos=codigo(200)),
     ]),
 ]
 
