@@ -301,6 +301,10 @@ items = [
             eventos=codigo(200),
             query=[{"key": "desde", "value": "2026-10-01", "description": "AAAA-MM-DD, obligatoria"},
                    {"key": "hasta", "value": "2026-10-31", "description": "AAAA-MM-DD, obligatoria"}]),
+        req("Dashboard de indicadores", "GET", "/admin/dashboard",
+            descripcion="HU038. Mes en curso (Lima): ventas vs mes anterior, ticket promedio, pedidos pendientes, "
+                        "variantes con stock bajo y ventas por semana. Sin ventas: sin_ventas true y mensaje.",
+            eventos=codigo(200)),
     ]),
 ]
 
