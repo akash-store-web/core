@@ -487,6 +487,26 @@ Sin ventas: `200` con montos `"0.00"`, `"sin_ventas": true` y `"mensaje": "No hu
 
 ---
 
+## Panel: clientas recurrentes 🔒 (HU021)
+
+### `GET /admin/clientas`
+Clientas agrupadas por **teléfono normalizado** (cada pedido crea su propio registro de cliente, así que el teléfono es el identificador).
+- Normalización: solo dígitos; si quedan más de 9 y empiezan con `51`, se quita el prefijo (`+51 900-000-001` → `900000001`). Mayúsculas, espacios o correo distintos no importan (E3).
+- Solo cuentan pedidos `confirmado`, `enviado` o `entregado`; los `pendiente` y `cancelado` no suman (E4).
+- `monto_acumulado` = suma de los `total` (productos + envío) de esos pedidos. `recurrente` = **2 o más** pedidos.
+- `nombre` y `ultimo_pedido` son los del pedido más reciente. Orden: más pedidos, luego mayor monto.
+```json
+{"sin_clientas": false, "mensaje": null, "total_clientas": 2, "total_recurrentes": 1,
+ "clientas": [
+  {"telefono": "900000001", "nombre": "Ana Pérez", "pedidos": 2, "monto_acumulado": "100.00", "recurrente": true,
+   "ultimo_pedido": "2026-11-20T15:00:00Z"},
+  {"telefono": "900000002", "nombre": "Rosa Díaz", "pedidos": 1, "monto_acumulado": "30.00", "recurrente": false,
+   "ultimo_pedido": "2026-11-18T15:00:00Z"}]}
+```
+Sin pedidos confirmados (E5): `200` con `"sin_clientas": true`, `"mensaje": "Aún no hay pedidos confirmados"` y `clientas: []`; el frontend muestra el mensaje. `401` sin token (E6).
+
+---
+
 ## Público: enviar el pedido por WhatsApp (HU010, HU035)
 
 ### `POST /pedidos` — registrar el pedido

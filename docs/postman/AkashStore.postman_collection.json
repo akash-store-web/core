@@ -2413,6 +2413,35 @@
               }
             }
           ]
+        },
+        {
+          "name": "Clientas recurrentes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/clientas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "clientas"
+              ]
+            },
+            "description": "HU021. Clientas agrupadas por teléfono normalizado, con pedidos, monto acumulado y marca de recurrente (2 o más pedidos confirmados, enviados o entregados)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
