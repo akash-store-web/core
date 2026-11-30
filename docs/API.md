@@ -485,6 +485,22 @@ Sin ventas: `200` con montos `"0.00"`, `"sin_ventas": true` y `"mensaje": "No hu
 
 **Errores** (`422`, `detail` en texto): mes fuera de 1..12 · solo `anio` o solo `mes` ("Indica el año y el mes juntos") · `"No se puede consultar un mes futuro"` · `"No hay registros antes de septiembre de 2026"` (mes anterior al primer pedido registrado; si aún no hay pedidos, solo vale el mes actual) · `401` sin token.
 
+### `GET /admin/ventas/ranking-productos?desde=2026-10-01&hasta=2026-10-31` 🔒 (HU020)
+Ranking de productos más vendidos del periodo, con el detalle por variante. `desde` y `hasta` son **obligatorias** (`AAAA-MM-DD`, ambas incluidas, hora de Lima).
+- Mismo criterio que las ventas del mes: una venta cuenta el día en que se **confirmó**, y solo si el pedido sigue `confirmado`, `enviado` o `entregado` (pendientes y cancelados no cuentan).
+- Orden: unidades de mayor a menor; en empate, mayor `monto`; si aún empatan, menor `producto_id`. Las variantes van igual (más unidades primero).
+- `monto` = unidades × precio histórico del pedido (sin envío). Sin paginación: se devuelven todos los productos vendidos.
+```json
+{"desde": "2026-10-01", "hasta": "2026-10-31", "sin_ventas": false, "mensaje": null,
+ "productos": [
+  {"posicion": 1, "producto_id": 1, "nombre": "Anillo de plata 925 con piedra", "unidades": 5, "monto": "215.00",
+   "variantes": [{"variante_id": 1, "nombre": "Amatista", "unidades": 3, "monto": "135.00"},
+                 {"variante_id": 2, "nombre": "Turmalina negra", "unidades": 2, "monto": "80.00"}]}]}
+```
+Sin ventas en el periodo: `200` con `"productos": []`, `"sin_ventas": true` y `"mensaje": "No hubo ventas confirmadas entre 2026-08-01 y 2026-08-31"`.
+
+**Errores** (`422`, `detail` en texto): `"Indica la fecha de inicio y la de fin"` · `"La fecha de inicio no puede ser posterior a la de fin"` · `"No se pueden consultar fechas futuras: la fecha de fin máxima es 2026-11-30"` · `"El periodo no puede superar 12 meses: con fin 2026-10-31, el inicio mínimo es 2025-11-01"` (12 meses = hasta 1 año calendario, extremos incluidos) · fecha con formato inválido (`detail` lista de FastAPI) · `401` sin token. El frontend puede mostrar `detail` tal cual.
+
 ---
 
 ## Panel: clientas recurrentes 🔒 (HU021)
