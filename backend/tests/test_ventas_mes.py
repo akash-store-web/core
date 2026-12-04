@@ -157,6 +157,16 @@ def test_sin_pedidos_solo_el_mes_actual_es_valido(client, auth):
     assert _ventas(client, auth, anio, mes).status_code == 422
 
 
+def test_informa_el_primer_mes_consultable(client, auth, historico):
+    ventas = _ventas(client, auth, 2026, 10).json()
+    assert (ventas["primer_anio"], ventas["primer_mes"]) == (2026, 9)
+
+
+def test_sin_pedidos_el_primer_mes_es_el_actual(client, auth):
+    ventas = _ventas(client, auth).json()
+    assert (ventas["primer_anio"], ventas["primer_mes"]) == mes_lima(datetime.now(timezone.utc))
+
+
 # --- E6: integridad del total ---
 
 def test_total_igual_a_la_suma_de_los_pedidos_confirmados(client, auth, engine, productos):

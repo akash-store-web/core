@@ -93,4 +93,5 @@ def ventas_del_mes(db: Session, anio: int | None = None, mes: int | None = None)
         **resumen.model_dump(), sin_ventas=sin_ventas,
         mensaje=f"No hubo ventas confirmadas en {nombre_mes(anio, mes)}" if sin_ventas else None,
         mes_anterior=_resumen(db, *mes_anterior(anio, mes)),
+        primer_anio=desde[0], primer_mes=desde[1],
     )

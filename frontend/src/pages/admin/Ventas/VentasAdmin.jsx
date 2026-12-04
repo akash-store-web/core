@@ -5,17 +5,17 @@ import { soles } from '../../../utils/formato.js';
 import '../PanelAdmin/PanelAdmin.css';
 import './Ventas.css';
 
-const PRIMER_MES = { anio: 2026, mes: 9 }; // el backend no tiene registros antes de septiembre de 2026
-
 const conMayuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
-// Meses disponibles en el selector: del mes actual hacia atrás, hasta septiembre de 2026.
-function opcionesMeses() {
+// Meses disponibles en el selector: del mes actual hacia atrás, hasta el del primer pedido.
+// Mientras no se conozca ese primer mes, solo se ofrece el actual.
+function opcionesMeses(desde) {
   const hoy = new Date();
   const lista = [];
   let anio = hoy.getFullYear();
   let mes = hoy.getMonth() + 1;
-  while (anio * 12 + mes >= PRIMER_MES.anio * 12 + PRIMER_MES.mes) {
+  const limite = desde ? desde.anio * 12 + desde.mes : anio * 12 + mes;
+  while (anio * 12 + mes >= limite) {
     lista.push({ valor: `${anio}-${String(mes).padStart(2, '0')}`, anio, mes });
     mes -= 1;
     if (mes === 0) {
@@ -40,8 +40,9 @@ function textoComparacion(actual, anterior) {
 }
 
 function VentasAdmin() {
-  const [meses] = useState(opcionesMeses);
-  const [periodo, setPeriodo] = useState(() => meses[0].valor);
+  const [desde, setDesde] = useState(null);
+  const meses = opcionesMeses(desde);
+  const [periodo, setPeriodo] = useState(() => opcionesMeses(null)[0].valor);
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -53,6 +54,7 @@ function VentasAdmin() {
       .then((respuesta) => {
         if (!activo) return;
         setDatos(respuesta);
+        if (respuesta.primer_anio) setDesde({ anio: respuesta.primer_anio, mes: respuesta.primer_mes });
         setError('');
       })
       .catch((err) => {

@@ -58,6 +58,8 @@ export async function obtenerVentasMes(anio, mes) {
       sin_ventas: sinVentas,
       mensaje: sinVentas ? `No hubo ventas confirmadas en ${nombreMes(a, m)}` : null,
       mes_anterior: esPrimerMes ? null : m === 1 ? resumenMock(a - 1, 12) : resumenMock(a, m - 1),
+      primer_anio: 2026,
+      primer_mes: 9,
     };
   }
   const consulta = anio == null || mes == null ? '' : `?anio=${anio}&mes=${mes}`;

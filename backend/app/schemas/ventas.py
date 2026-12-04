@@ -17,3 +17,5 @@ class VentasMesOut(ResumenMes):
     sin_ventas: bool
     mensaje: str | None = Field(examples=["No hubo ventas confirmadas en noviembre de 2026"])
     mes_anterior: ResumenMes
+    primer_anio: int  # primer mes consultable: el del primer pedido (sin pedidos, el actual)
+    primer_mes: int
