@@ -384,3 +384,23 @@
     top: 96px; /* debajo de la cabecera fija */
   }
 }
+
+/* ----- HU036: envío por distrito ----- */
+.Pedido__enlaceTexto {
+  color: var(--color-marron);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* E4: distrito sin envío directo */
+.Pedido__sinEnvio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--color-negro-calido);
+}
+
+.Pedido__sinEnvio.Pedido__aviso--error p {
+  color: var(--color-error);
+}

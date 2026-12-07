@@ -1,0 +1,181 @@
+/* ===== Información de envíos (HU036 Esc. 2) ===== */
+.EnviosInfo {
+  max-width: 880px;
+  margin: 0 auto;
+  color: var(--color-negro-calido);
+}
+
+.EnviosInfo__cabecera {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.EnviosInfo__cabecera .PublicBajada {
+  margin-inline: auto;
+}
+
+.EnviosInfo__estado {
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-marron);
+  text-align: center;
+}
+
+/* ----- Buscador ----- */
+.EnviosInfo__buscador {
+  max-width: 420px;
+  margin: 0 auto 12px;
+}
+
+.EnviosInfo__buscador label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.EnviosInfo__buscador input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--color-marmol-beige);
+  border-radius: 999px;
+  background-color: var(--color-blanco);
+  color: var(--color-negro-calido);
+  font-family: var(--font-ui);
+  font-size: 16px; /* evita el zoom automático en iPhone */
+}
+
+.EnviosInfo__buscador input:focus {
+  border-color: var(--color-marron);
+  outline: 2px solid var(--color-marron);
+  outline-offset: 1px;
+}
+
+/* ----- Grupos por costo ----- */
+.EnviosInfo__grupos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  list-style: none;
+}
+
+.EnviosInfo__grupo {
+  padding: 16px;
+  border-radius: 12px;
+  background-color: var(--color-blanco);
+}
+
+.EnviosInfo__grupo--esqueleto {
+  height: 96px;
+  background: linear-gradient(90deg, var(--color-marmol-claro), var(--color-blanco), var(--color-marmol-claro));
+  background-size: 200% 100%;
+  animation: EnviosInfo-brillo 1.4s ease-in-out infinite;
+}
+
+@keyframes EnviosInfo-brillo {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.EnviosInfo__costo {
+  margin-bottom: 10px;
+  font-family: var(--font-title);
+  font-size: 32px;
+  letter-spacing: 1px;
+  color: var(--color-marron);
+}
+
+.EnviosInfo__distritos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.EnviosInfo__distritos li {
+  padding: 6px 12px;
+  border: 1px solid var(--color-marmol-beige);
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+/* ----- E4: distrito sin envío directo ----- */
+.EnviosInfo__otro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px;
+  border-left: 3px solid var(--color-marron);
+  border-radius: 8px;
+  background-color: var(--color-blanco);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.EnviosInfo__whatsapp {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--color-marron);
+  border-radius: 999px;
+  color: var(--color-marron);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.EnviosInfo__whatsapp:hover {
+  background-color: var(--color-marron);
+  color: var(--color-blanco);
+}
+
+.EnviosInfo__whatsapp:focus-visible,
+.EnviosInfo__pie a:focus-visible {
+  outline: 2px solid var(--color-marron);
+  outline-offset: 2px;
+}
+
+.EnviosInfo__aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px;
+  border-radius: 12px;
+  background-color: var(--color-blanco);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.EnviosInfo__avisoTitulo {
+  font-weight: 700;
+  color: var(--color-marron);
+}
+
+.EnviosInfo__pie {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.EnviosInfo__pie a {
+  color: var(--color-marron);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .EnviosInfo__grupos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .EnviosInfo__grupo--esqueleto {
+    animation: none;
+  }
+}

@@ -5,7 +5,7 @@ import { useCarrito } from '../../context/carritoContext.js';
 import { aplicarRevision, cambiarCantidad, obtenerCarrito, quitarDelCarrito, vaciarCarrito, validarCarrito } from '../../services/carritoService.js';
 import { PLACEHOLDER } from '../../services/catalogoService.js';
 import { WHATSAPP_NUMBER } from '../../services/config.js';
-import { listarDistritosEnvio } from '../../services/envioService.js';
+import { consultarCostoEnvio, listarDistritosEnvio } from '../../services/envioService.js';
 import { guardarUltimoPedido, leerUltimoPedido, registrarPedido } from '../../services/pedidosService.js';
 import { aCentimos, avisoPiezaNatural, combinarConRevision, resumirCarrito } from '../../utils/carrito.js';
 import { soles } from '../../utils/formato.js';
@@ -13,12 +13,14 @@ import {
   APELLIDO_MAX,
   DIRECCION_MAX,
   NOMBRES_MAX,
+  DISTRITO_OTRO,
   REFERENCIA_MAX,
   armarCuerpoPedido,
   costoEnvioEstimado,
+  sinEnvioDirecto,
   validarDatosPedido,
 } from '../../utils/pedido.js';
-import { armarMensajePedido, enlaceWhatsApp } from '../../utils/whatsapp.js';
+import { armarMensajePedido, armarMensajeSinCobertura, enlaceWhatsApp } from '../../utils/whatsapp.js';
 import './Pedido.css';
 
 // Orden en que se revisan los campos: el foco va al primero que tenga error (E4).
@@ -96,6 +98,9 @@ function FormularioPedido({ onConfirmado }) {
 
   const [distritos, setDistritos] = useState({ fase: 'cargando', lista: [] });
   const [intentoDistritos, setIntentoDistritos] = useState(0);
+  // HU036: costo y total confirmados por el servidor, por «distrito|subtotal en céntimos».
+  // Si la clave no está, se está consultando. Si falla, se sigue mostrando el estimado de la lista.
+  const [costos, setCostos] = useState({});
 
   // Revisión del carrito con el servidor. `firma` dice para qué contenido es la revisión:
   // si el carrito cambió (por ejemplo, desde el panel), se vuelve a revisar sola.
@@ -145,12 +150,65 @@ function FormularioPedido({ onConfirmado }) {
   const resumen = resumirCarrito(lineas);
   const avisoNatural = avisoPiezaNatural(lineas, revision.avisoTexto); // HU006 Esc. 2: antes de confirmar
   const distrito = distritos.lista.find((d) => d.id === Number(datos.distritoId));
-  const envio = costoEnvioEstimado(distrito);
-  const totalCentimos = resumen.totalCentimos + aCentimos(envio);
+
+  // HU036 Esc. 1: al elegir un distrito con cobertura, el servidor confirma el costo y calcula el total.
+  // Así se usa la tarifa vigente aunque la propietaria la haya cambiado hace un minuto (E7).
+  const claveCosto =
+    distrito?.con_cobertura && !revisando ? `${distrito.id}|${resumen.totalCentimos}` : null;
+  const costoServidor = claveCosto ? costos[claveCosto] : null;
+  const yaConsultado = Boolean(costoServidor);
+
+  useEffect(() => {
+    if (!claveCosto || yaConsultado) return;
+    const [distritoId, centimos] = claveCosto.split('|');
+    const controller = new AbortController();
+    consultarCostoEnvio(Number(distritoId), Number(centimos) / 100, { signal: controller.signal })
+      .then((datosCosto) => {
+        if (!controller.signal.aborted) setCostos((previos) => ({ ...previos, [claveCosto]: { fase: 'listo', datos: datosCosto } }));
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        console.error('Costo de envío:', error);
+        setCostos((previos) => ({ ...previos, [claveCosto]: { fase: 'error' } }));
+      });
+    return () => controller.abort();
+  }, [claveCosto, yaConsultado]);
+
+  const costoConfirmado = costoServidor?.fase === 'listo' ? costoServidor.datos : null;
+  // E7: la propietaria quitó la cobertura mientras la clienta llenaba el formulario
+  const coberturaRetirada = costoConfirmado?.con_cobertura === false;
+  const sinEnvio = sinEnvioDirecto(datos.distritoId, distrito) || coberturaRetirada; // E4
+  const envio = sinEnvio
+    ? null
+    : costoConfirmado?.costo_envio != null
+      ? Number(costoConfirmado.costo_envio).toFixed(2)
+      : costoEnvioEstimado(distrito);
+  // E5: el envío se suma siempre. El total que manda es el del servidor; mientras llega, el estimado.
+  const totalCentimos =
+    costoConfirmado?.total != null ? aCentimos(costoConfirmado.total) : resumen.totalCentimos + aCentimos(envio);
 
   // E4 / E5: los errores se calculan a partir de los datos (no se copian a otro estado)
-  const errores = intentoEnvio ? validarDatosPedido(datos, distritos.lista) : {};
+  function validar() {
+    const encontrados = validarDatosPedido(datos, distritos.lista);
+    if (coberturaRetirada && !encontrados.distrito) {
+      encontrados.distrito = `Aún no tenemos envío directo a ${distrito.nombre}. Escríbenos por WhatsApp para coordinar la entrega.`;
+    }
+    return encontrados;
+  }
+  const errores = intentoEnvio ? validar() : {};
   if (errorServidor && !errores[errorServidor.campo]) errores[errorServidor.campo] = errorServidor.texto;
+
+  // E4: enlace para coordinar por WhatsApp con lo que la clienta quería pedir
+  const enlaceCoordinar =
+    sinEnvio && WHATSAPP_NUMBER
+      ? enlaceWhatsApp(
+          WHATSAPP_NUMBER,
+          armarMensajeSinCobertura({
+            distrito: datos.distritoId === DISTRITO_OTRO ? null : distrito?.nombre,
+            productos: lineas,
+          }),
+        )
+      : null;
 
   function cambiar(evento) {
     const { name, value } = evento.target;
@@ -182,7 +240,7 @@ function FormularioPedido({ onConfirmado }) {
     setIntentoEnvio(true);
     setAviso(null);
 
-    const nuevosErrores = validarDatosPedido(datos, distritos.lista);
+    const nuevosErrores = validar();
     const primero = CAMPOS.find((campo) => nuevosErrores[campo]);
     if (primero) {
       formularioRef.current?.querySelector(`[name="${primero}"]`)?.focus(); // E4: no se registra
@@ -354,7 +412,11 @@ function FormularioPedido({ onConfirmado }) {
           <fieldset className="Pedido__grupo">
             <legend className="Pedido__subtitulo">Entrega a domicilio</legend>
             <p className="Pedido__ayuda">
-              Te lo llevamos a tu dirección. El costo de envío depende de tu distrito.
+              Te lo llevamos a tu dirección. El costo de envío depende de tu distrito.{' '}
+              {/* Pestaña nueva: así no se pierde lo que ya escribió en el formulario */}
+              <a href="/envios" target="_blank" rel="noopener noreferrer" className="Pedido__enlaceTexto">
+                Ver costos por distrito
+              </a>
             </p>
 
             <div className="Pedido__campo">
@@ -369,21 +431,43 @@ function FormularioPedido({ onConfirmado }) {
               ) : (
                 <select {...propsCampo('distrito', datos.distritoId)} disabled={distritos.fase === 'cargando'}>
                   <option value="">{distritos.fase === 'cargando' ? 'Cargando distritos…' : 'Elige tu distrito'}</option>
-                  {distritos.lista.map((d) => {
-                    const sinDelivery = !d.con_cobertura;
-                    return (
-                      <option key={d.id} value={d.id} disabled={sinDelivery}>
-                        {d.nombre}
-                        {sinDelivery ? ' (sin delivery)' : ''}
-                      </option>
-                    );
-                  })}
+                  {/* E4: los distritos sin cobertura se pueden elegir, para poder explicar qué hacer */}
+                  {distritos.lista.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.nombre}
+                      {d.con_cobertura ? '' : ' (sin envío directo)'}
+                    </option>
+                  ))}
+                  {distritos.fase === 'lista' && <option value={DISTRITO_OTRO}>Mi distrito no está en la lista</option>}
                 </select>
               )}
-              {envio != null && distrito && (
-                <p className="Pedido__ayuda">Envío a {distrito.nombre}: {soles(envio)}</p>
+              {sinEnvio ? (
+                /* E4: sin envío directo → aviso y WhatsApp para coordinar; el pedido no se envía */
+                <div
+                  id="pedido-distrito-error"
+                  className={`Pedido__aviso Pedido__sinEnvio ${errores.distrito ? 'Pedido__aviso--error' : ''}`}
+                  role={errores.distrito ? 'alert' : 'status'}
+                >
+                  <p>
+                    {datos.distritoId === DISTRITO_OTRO || !distrito
+                      ? 'Aún no tenemos envío directo a tu distrito.'
+                      : `Aún no tenemos envío directo a ${distrito.nombre}.`}{' '}
+                    Escríbenos por WhatsApp y coordinamos la entrega.
+                  </p>
+                  {enlaceCoordinar && (
+                    <a className="Pedido__secundario" href={enlaceCoordinar} target="_blank" rel="noopener noreferrer">
+                      Coordinar por WhatsApp
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {envio != null && distrito && (
+                    <p className="Pedido__ayuda" aria-live="polite">Envío a {distrito.nombre}: {soles(envio)}</p>
+                  )}
+                  {mensajeError('distrito')}
+                </>
               )}
-              {mensajeError('distrito')}
             </div>
 
             <div className="Pedido__campo">
@@ -477,15 +561,21 @@ function FormularioPedido({ onConfirmado }) {
             </div>
             <div>
               <dt>Envío</dt>
-              <dd>
-{envio != null ? soles(envio) : 'Elige tu distrito'}
-              </dd>
+              <dd>{sinEnvio ? 'Por coordinar' : envio != null ? soles(envio) : 'Elige tu distrito'}</dd>
             </div>
             <div className="Pedido__total" aria-live="polite">
               <dt>Total</dt>
-              <dd>{soles(totalCentimos / 100)}</dd>
+              {/* E5: nunca se muestra un total sin envío, como si fuera gratis */}
+              <dd>
+                {sinEnvio
+                  ? 'Por coordinar'
+                  : envio != null
+                    ? soles(totalCentimos / 100)
+                    : `${soles(resumen.totalCentimos / 100)} + envío`}
+              </dd>
             </div>
           </dl>
+          <p className="Pedido__ayuda">Todos los pedidos pagan envío según el distrito; no hay recojo en tienda.</p>
 
           <AvisoPiezaNatural aviso={avisoNatural} />
 

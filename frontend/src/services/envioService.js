@@ -8,19 +8,33 @@ const esperar = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms));
 /*  DATOS SIMULADOS (solo con VITE_USE_MOCK=true; viven en memoria)    */
 /* ------------------------------------------------------------------ */
 
-let siguienteZonaId = 2;
+let siguienteZonaId = 5;
 
-const zonasMock = [{ id: 1, nombre: 'Lima — motorizado', costo: '10.00', activa: true }];
+// Tarifas referenciales de la propietaria (22/11/2026, HU036): una zona por costo.
+const zonasMock = [
+  { id: 1, nombre: 'Lima — S/ 8', costo: '8.00', activa: true },
+  { id: 2, nombre: 'Lima — S/ 10', costo: '10.00', activa: true },
+  { id: 3, nombre: 'Lima — S/ 12', costo: '12.00', activa: true },
+  { id: 4, nombre: 'Lima y Callao — S/ 14', costo: '14.00', activa: true },
+];
+
+const DISTRITOS_POR_ZONA = {
+  1: ['La Molina'],
+  2: ['Ate', 'Santa Anita', 'San Luis', 'San Borja', 'Santiago de Surco'],
+  3: ['Miraflores', 'Surquillo', 'San Juan de Miraflores', 'Chorrillos', 'Barranco', 'San Isidro', 'Lince',
+    'Magdalena del Mar', 'Jesús María', 'La Victoria', 'El Agustino', 'Cercado de Lima', 'Breña', 'Pueblo Libre'],
+  4: ['Callao', 'Los Olivos', 'San Martín de Porres', 'Independencia', 'San Juan de Lurigancho', 'San Miguel',
+    'Villa El Salvador', 'Villa María del Triunfo'],
+};
+// Sin cobertura (aún no confirmados por la propietaria): sirven para probar E4.
+const SIN_COBERTURA = ['Rímac', 'Comas', 'Carabayllo', 'Puente Piedra', 'Lurín', 'Pachacámac'];
 
 const distritosMock = [
-  'Barranco', 'Breña', 'Callao', 'Chorrillos', 'Jesús María', 'La Molina', 'Lince',
-  'Magdalena del Mar', 'Miraflores', 'Pueblo Libre', 'San Borja', 'San Isidro',
-  'San Miguel', 'Santiago de Surco', 'Surquillo',
-].map((nombre, i) => ({
-  id: i + 1,
-  nombre,
-  zona_envio_id: ['Miraflores', 'San Isidro', 'Barranco'].includes(nombre) ? 1 : null,
-}));
+  ...Object.entries(DISTRITOS_POR_ZONA).flatMap(([zona, nombres]) =>
+    nombres.map((nombre) => ({ nombre, zona_envio_id: Number(zona) })),
+  ),
+  ...SIN_COBERTURA.map((nombre) => ({ nombre, zona_envio_id: null })),
+].map((d, i) => ({ id: i + 1, ...d }));
 
 const zonaDe = (distrito) => zonasMock.find((z) => z.id === distrito.zona_envio_id);
 const conCobertura = (distrito) => Boolean(zonaDe(distrito)?.activa);
@@ -125,8 +139,20 @@ export async function listarDistritosPublicos() {
 // → [{ costo: "8.00", distritos: [{ id, nombre }] }]
 export async function obtenerTarifasPublicas({ signal } = {}) {
   if (USE_MOCK) {
-    await esperar(200);
-    return [{ costo: '10.00', distritos: [{ id: 1, nombre: 'Miraflores' }] }];
+    await esperar(400);
+    if (new URLSearchParams(window.location.search).get('escenario') === 'error') {
+      throw new Error('Error simulado de tarifas.');
+    }
+    // Igual que el backend: solo con cobertura, agrupados por costo de menor a mayor.
+    const grupos = new Map();
+    for (const d of distritosMock.filter(conCobertura)) {
+      const costo = zonaDe(d).costo;
+      if (!grupos.has(costo)) grupos.set(costo, []);
+      grupos.get(costo).push({ id: d.id, nombre: d.nombre });
+    }
+    return [...grupos.entries()]
+      .sort(([a], [b]) => Number(a) - Number(b))
+      .map(([costo, distritos]) => ({ costo, distritos: distritos.sort((x, y) => x.nombre.localeCompare(y.nombre, 'es')) }));
   }
   const datos = await pedirPublico('/envio/tarifas', { signal });
   if (!Array.isArray(datos)) throw new Error('Respuesta inesperada de tarifas.');
@@ -134,20 +160,22 @@ export async function obtenerTarifasPublicas({ signal } = {}) {
 }
 
 // { distrito_id, distrito, con_cobertura, costo_envio, total }. Con subtotal, el total lo calcula el servidor.
-export async function consultarCostoEnvio(distritoId, subtotal) {
+export async function consultarCostoEnvio(distritoId, subtotal, { signal } = {}) {
   if (USE_MOCK) {
-    await esperar(200);
+    await esperar(300);
     const distrito = distritosMock.find((d) => d.id === Number(distritoId));
     if (!distrito) throw new Error('Distrito no encontrado');
+    const costo = conCobertura(distrito) ? zonaDe(distrito).costo : null;
     return {
       distrito_id: distrito.id,
       distrito: distrito.nombre,
       con_cobertura: conCobertura(distrito),
-      costo_envio: conCobertura(distrito) ? zonaDe(distrito).costo : null,
+      costo_envio: costo,
+      total: subtotal != null && costo != null ? (Number(subtotal) + Number(costo)).toFixed(2) : null,
     };
   }
   const consulta = subtotal == null ? '' : `&subtotal=${Number(subtotal).toFixed(2)}`;
-  return pedirPublico(`/envio/costo?distrito_id=${distritoId}${consulta}`);
+  return pedirPublico(`/envio/costo?distrito_id=${encodeURIComponent(distritoId)}${consulta}`, { signal });
 }
 
 /* ------------------------------------------------------------------ */
