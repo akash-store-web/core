@@ -1,82 +1,177 @@
-import { useState } from 'react';
-import DemoAviso from '../../components/DemoAviso.jsx';
-import { USAR_DATOS_DEMO, suscribirAviso } from '../../services/avisameService.js';
-import { validateEmail } from '../../utils/validators.js';
+import { useId, useRef, useState } from 'react';
+import { CORREO_MAXIMO, suscribirAviso, validarCorreo } from '../../services/avisameService.js';
 import './Avisame.css';
 
-// «Avísame» (HU022): solo se ofrece para variantes agotadas (E5: con existencias no aparece).
-function AvisameAgotada({ variantes }) {
+// «Avísame» (HU022): la clienta deja su correo en una variante AGOTADA para que le avisen
+// cuando vuelva. E5: si no hay variantes agotadas, el bloque no aparece.
+//
+// Las agotadas están deshabilitadas en el selector de compra (HU028), así que aquí se
+// vuelven a ofrecer para elegir a cuál suscribirse (Escenario 1: «esa variante específica»).
+function AvisameAgotada({ variantes, conSelector, tipo }) {
   const agotadas = variantes.filter((v) => !v.disponible);
-  const [varianteId, setVarianteId] = useState('');
+  const [elegidaId, setElegidaId] = useState(null);
   const [correo, setCorreo] = useState('');
-  const [error, setError] = useState('');
-  const [listo, setListo] = useState('');
+  const [errores, setErrores] = useState({ variante: null, correo: null });
+  const [resultado, setResultado] = useState(null); // { tipo, texto }
   const [enviando, setEnviando] = useState(false);
+  const [registradas, setRegistradas] = useState([]); // «id|correo» ya suscritos en esta visita
+  const correoRef = useRef(null);
+  const gruposRef = useRef(null);
+  const ids = useId();
 
   if (agotadas.length === 0) return null;
-  const idActual = varianteId || String(agotadas[0].id);
 
-  async function enviar(e) {
-    e.preventDefault();
+  // Con una sola agotada (o un producto sin variantes) no hay nada que elegir.
+  const variante = agotadas.length === 1 ? agotadas[0] : agotadas.find((v) => v.id === elegidaId) ?? null;
+  const nombreVariante = (v) => (conSelector ? `«${v.nombre}»` : 'este producto');
+
+  function elegir(id) {
+    setElegidaId(id);
+    setErrores((e) => ({ ...e, variante: null }));
+    setResultado(null);
+  }
+
+  async function enviar(evento) {
+    evento.preventDefault();
     if (enviando) return;
-    const limpio = correo.trim();
-    setListo('');
-    if (!limpio || limpio.length > 254 || !validateEmail(limpio)) {
-      setError('Escribe un correo válido (máximo 254 caracteres).');
+
+    const errorCorreo = validarCorreo(correo); // E3: vacío, sin formato o más de 254
+    const errorVariante = variante ? null : `Elige ${tipo.articulo} ${tipo.singular} que te interesa.`;
+    setErrores({ variante: errorVariante, correo: errorCorreo });
+    setResultado(null);
+    if (errorVariante) {
+      gruposRef.current?.querySelector('input')?.focus();
       return;
     }
-    setError('');
+    if (errorCorreo) {
+      correoRef.current?.focus();
+      return;
+    }
+
+    // E4 sin gastar una llamada: esta misma piedra con este mismo correo, en esta visita.
+    const clave = `${variante.id}|${correo.trim().toLowerCase()}`;
+    if (registradas.includes(clave)) {
+      setResultado({ tipo: 'repetida', texto: textoRepetida(variante) });
+      return;
+    }
+
     setEnviando(true);
-    try {
-      await suscribirAviso(Number(idActual), limpio);
-      const nombre = agotadas.find((v) => String(v.id) === idActual)?.nombre;
-      setListo(`Listo, te avisaremos a ${limpio} cuando vuelva «${nombre}».`);
-      setCorreo('');
-    } catch (err) {
-      setError(err.message || 'No pudimos registrar tu correo. Inténtalo de nuevo.');
-    } finally {
-      setEnviando(false);
+    const respuesta = await suscribirAviso({ varianteId: variante.id, correo });
+    setEnviando(false);
+
+    if (respuesta.tipo === 'ok' || respuesta.tipo === 'repetida') {
+      setRegistradas((previas) => [...previas, clave]);
+      setElegidaId(null);
+    }
+    setResultado({ tipo: respuesta.tipo, texto: textoDe(respuesta, variante) });
+  }
+
+  function textoRepetida(v) {
+    return `Ya estás registrada para ${nombreVariante(v)} con este correo. Te avisaremos una sola vez cuando vuelva.`;
+  }
+
+  function textoDe(respuesta, v) {
+    switch (respuesta.tipo) {
+      case 'ok':
+        return `Listo. Te escribiremos a ${correo.trim()} una sola vez cuando vuelva ${nombreVariante(v)}. En ese correo podrás darte de baja.`;
+      case 'repetida':
+        return textoRepetida(v);
+      case 'disponible':
+        return `¡Buena noticia! ${conSelector ? `«${v.nombre}»` : 'Este producto'} acaba de volver. Actualiza la página para elegirlo.`;
+      case 'limite':
+        return 'Ya pediste 5 avisos hoy con este correo. Inténtalo de nuevo mañana.';
+      default:
+        return respuesta.texto;
     }
   }
 
+  const exito = resultado?.tipo === 'ok' || resultado?.tipo === 'repetida';
+  const idCorreo = `${ids}-correo`;
+
   return (
-    <section className="Avisame" aria-labelledby="avisame-titulo">
-      <h2 id="avisame-titulo" className="Avisame__titulo">¿Te avisamos cuando vuelva?</h2>
-      {USAR_DATOS_DEMO && <DemoAviso />}
+    <section className="Avisame" aria-labelledby={`${ids}-titulo`}>
+      <h2 id={`${ids}-titulo`} className="Avisame__titulo">¿Te avisamos cuando vuelva?</h2>
+      <p className="Avisame__texto">
+        {agotadas.length === 1
+          ? `${conSelector ? `«${agotadas[0].nombre}» está agotada` : 'Este producto está agotado'}. Déjanos tu correo y te escribimos cuando vuelva a haber.`
+          : `Hay ${agotadas.length} opciones agotadas. Elige la que te interesa y te escribimos cuando vuelva.`}
+      </p>
+
       <form onSubmit={enviar} noValidate>
         {agotadas.length > 1 && (
-          <label className="Avisame__campo">
-            Variante agotada
-            <select value={idActual} onChange={(e) => setVarianteId(e.target.value)}>
-              {agotadas.map((v) => (
-                <option key={v.id} value={v.id}>{v.nombre}</option>
-              ))}
-            </select>
-          </label>
+          <fieldset className="Avisame__grupo" ref={gruposRef} aria-describedby={errores.variante ? `${ids}-variante-error` : undefined}>
+            <legend className="Avisame__leyenda">
+              ¿Qué {tipo.singular} te interesa?
+            </legend>
+            <div className="Avisame__opciones">
+              {agotadas.map((v) => {
+                const yaRegistrada = registradas.some((r) => r.startsWith(`${v.id}|`));
+                return (
+                  <label key={v.id} className="Avisame__opcion">
+                    <input
+                      type="radio"
+                      name={`${ids}-variante`}
+                      checked={elegidaId === v.id}
+                      onChange={() => elegir(v.id)}
+                    />
+                    <span>
+                      {v.nombre}
+                      {yaRegistrada && <span className="Avisame__marca"> ✓<span className="sr-only"> (ya te avisaremos)</span></span>}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            {errores.variante && (
+              <p id={`${ids}-variante-error`} className="CampoError" role="alert">{errores.variante}</p>
+            )}
+          </fieldset>
         )}
-        {agotadas.length === 1 && <p className="Avisame__texto">«{agotadas[0].nombre}» está agotada.</p>}
-        <label className="Avisame__campo">
-          Tu correo
+
+        <label className="Avisame__etiqueta" htmlFor={idCorreo}>Tu correo</label>
+        <div className="Avisame__fila">
           <input
+            ref={correoRef}
+            id={idCorreo}
+            className={`Avisame__correo ${errores.correo ? 'campo-invalido' : ''}`}
             type="email"
             inputMode="email"
             autoComplete="email"
-            maxLength={254}
-            placeholder="tucorreo@ejemplo.com"
+            spellCheck={false}
+            maxLength={CORREO_MAXIMO}
+            placeholder="nombre@correo.com"
             value={correo}
-            aria-invalid={error ? true : undefined}
+            aria-invalid={Boolean(errores.correo)}
+            aria-describedby={errores.correo ? `${idCorreo}-error` : `${idCorreo}-nota`}
             onChange={(e) => {
               setCorreo(e.target.value);
-              setError('');
+              setErrores((previos) => ({ ...previos, correo: null }));
             }}
           />
-        </label>
-        <button type="submit" className="Avisame__boton" disabled={enviando}>
-          {enviando ? 'Registrando...' : 'Avísame'}
-        </button>
-        {error && <p className="Avisame__error" role="alert">{error}</p>}
-        {listo && <p className="Avisame__ok" role="status">{listo}</p>}
+          <button type="submit" className="Avisame__boton" disabled={enviando} aria-busy={enviando || undefined}>
+            {enviando ? 'Registrando…' : 'Avísame'}
+          </button>
+        </div>
+        {errores.correo ? (
+          <p id={`${idCorreo}-error`} className="CampoError" role="alert">{errores.correo}</p>
+        ) : (
+          <p id={`${idCorreo}-nota`} className="Avisame__nota">Solo usaremos tu correo para este aviso.</p>
+        )}
       </form>
+
+      {resultado && (
+        <div
+          className={`Avisame__resultado Avisame__resultado--${exito ? 'exito' : 'error'}`}
+          role={exito ? 'status' : 'alert'}
+        >
+          <p>{resultado.texto}</p>
+          {resultado.tipo === 'disponible' && (
+            <button type="button" className="Avisame__enlace" onClick={() => window.location.reload()}>
+              Actualizar la página
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
