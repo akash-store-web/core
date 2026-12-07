@@ -5,6 +5,7 @@ import { esIdValido } from '../../../services/catalogoService.js';
 import { cambiarEstadoPedido, obtenerPedidoAdmin } from '../../../services/pedidosAdminService.js';
 import { soles } from '../../../utils/formato.js';
 import { accionesDisponibles, enlaceChatClienta, etiquetaEstado, fechaHoraLima, nombreVariante } from '../../../utils/pedidosAdmin.js';
+import AvisoClienta from './AvisoClienta.jsx';
 import EstadoPedido from './EstadoPedido.jsx';
 import './Pedidos.css';
 
@@ -209,6 +210,9 @@ function DetallePedido({ id }) {
           )}
         </section>
       )}
+
+      {/* HU039: aviso por WhatsApp de envío o entrega (solo en Enviado y Entregado) */}
+      <AvisoClienta pedido={pedido} />
 
       <div className="PedidoAdmin__grilla">
         {/* Productos con variante, cantidad y precio del momento del pedido */}

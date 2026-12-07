@@ -70,14 +70,79 @@ export function fechaHoraLima(iso) {
   return Number.isNaN(fecha.getTime()) ? '—' : formatoFecha.format(fecha);
 }
 
+// Celular guardado → 9 dígitos que empiezan con 9 (acepta "51987654321", "987 654 321"…). null si no sirve.
+export function celularPeruano(telefono) {
+  const celular = String(telefono ?? '').replace(/\D/g, '').replace(/^51(?=9\d{8}$)/, '');
+  return /^9\d{8}$/.test(celular) ? celular : null;
+}
+
+const primerNombre = (nombre) => String(nombre ?? '').trim().split(/\s+/)[0];
+
 // Celular de 9 dígitos que empieza con 9 → enlace al chat de la clienta con un saludo ya escrito.
 // Devuelve null si el número guardado no es válido (el botón no se muestra).
 export function enlaceChatClienta({ telefono, nombre, numero }) {
-  const celular = String(telefono ?? '').replace(/\D/g, '').replace(/^51(?=9\d{8}$)/, '');
-  if (!/^9\d{8}$/.test(celular)) return null;
-  const primerNombre = String(nombre ?? '').trim().split(/\s+/)[0];
-  const mensaje = `Hola${primerNombre ? ` ${primerNombre}` : ''}, te escribo de Akash Store Perú por tu pedido ${numero}.`;
+  const celular = celularPeruano(telefono);
+  if (!celular) return null;
+  const nombreCorto = primerNombre(nombre);
+  const mensaje = `Hola${nombreCorto ? ` ${nombreCorto}` : ''}, te escribo de Akash Store Perú por tu pedido ${numero}.`;
   return `https://wa.me/51${celular}?text=${encodeURIComponent(mensaje)}`;
+}
+
+/* ------------------------------------------------------------------ */
+/*  HU039: avisar a la clienta cómo va su envío                        */
+/*  Solo frontend: el courier y el código NO se guardan, solo van en   */
+/*  el mensaje.                                                        */
+/* ------------------------------------------------------------------ */
+
+// E3: solo estos estados tienen aviso (pendiente, confirmado y cancelado no).
+export const ESTADOS_CON_AVISO = ['enviado', 'entregado'];
+export const tieneAviso = (estado) => ESTADOS_CON_AVISO.includes(estado);
+
+export const COURIER_MAX = 40;
+export const CODIGO_MAX = 40;
+
+// Sugerencias para el campo Courier (se puede escribir cualquier otro).
+export const COURIERS_SUGERIDOS = ['Shalom', 'Olva Courier', 'Marvisur', 'Cruz del Sur Cargo', 'Motorizado'];
+
+// Quita espacios de más y corta al máximo (por si se pega un texto largo).
+const limpiar = (texto, max) => String(texto ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+// Texto del aviso, SIN codificar (sirve para la vista previa y para el enlace).
+export function armarAvisoEnvio({ pedido, courier = '', codigo = '' }) {
+  const nombreCorto = primerNombre(pedido.clienta?.nombre);
+  const saludo = `Hola${nombreCorto ? ` ${nombreCorto}` : ''}, te escribimos de Akash Store Perú.`;
+
+  if (pedido.estado === 'entregado') {
+    // Escenario 2: confirma la entrega
+    return [
+      saludo,
+      '',
+      `Tu pedido ${pedido.numero} ya fue entregado (estado: Entregado).`,
+      '¡Gracias por tu compra! Esperamos que lo disfrutes. Si tienes alguna duda, escríbenos por aquí.',
+    ].join('\n');
+  }
+
+  // Escenario 1: el pedido salió. Courier y código solo si se escribieron (E4).
+  const courierLimpio = limpiar(courier, COURIER_MAX);
+  const codigoLimpio = limpiar(codigo, CODIGO_MAX);
+  const destino = pedido.modalidad_entrega === 'delivery' && pedido.distrito ? ` a ${pedido.distrito}` : '';
+  return [
+    saludo,
+    '',
+    `Tu pedido ${pedido.numero} ya salió${destino} (estado: Enviado).`,
+    ...(courierLimpio ? [`Courier: ${courierLimpio}`] : []),
+    ...(codigoLimpio ? [`Código de seguimiento: ${codigoLimpio}`] : []),
+    '',
+    'Te avisaremos cuando se entregue. ¡Gracias por tu compra!',
+  ].join('\n');
+}
+
+// Enlace de WhatsApp al celular registrado en el pedido. null si el estado no tiene aviso o el celular no sirve.
+export function enlaceAvisoClienta({ pedido, courier, codigo }) {
+  if (!tieneAviso(pedido.estado)) return null;
+  const celular = celularPeruano(pedido.clienta?.telefono);
+  if (!celular) return null;
+  return `https://wa.me/51${celular}?text=${encodeURIComponent(armarAvisoEnvio({ pedido, courier, codigo }))}`;
 }
 
 // El backend guarda "Única" en los productos sin variantes: no aporta nada en pantalla.
