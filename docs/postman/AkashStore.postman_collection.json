@@ -830,6 +830,151 @@
       }
     },
     {
+      "name": "3b. Avísame (público, HU022)",
+      "description": "Sin login. Suscripción al aviso de reingreso y baja con el token del correo.",
+      "item": [
+        {
+          "name": "Suscribirse al aviso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avisame",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avisame"
+              ]
+            },
+            "description": "201 `{producto, variante}`. 409 ya registrada · 400 la variante tiene existencias · 404 no existe o no está publicada · 422 correo inválido · 429 más de 5 suscripciones del correo hoy (día de Lima). Con una variante con existencias responde 400; usa una agotada. ⚠️ Escribe en la base del entorno elegido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variante_id\": {{variante_id}},\n  \"correo\": \"clienta@ejemplo.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201, 400 o 409\", () => pm.expect([201, 400, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Correo inválido (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avisame",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avisame"
+              ]
+            },
+            "description": "E3: el correo no tiene formato válido.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variante_id\": 1,\n  \"correo\": \"sin-arroba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Darse de baja (token inválido, 404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/avisame/baja",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "avisame",
+                "baja"
+              ]
+            },
+            "description": "E7: el token real llega en el enlace del correo (`?token=`). Inválido, manipulado, vencido o ya usado: 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"token-invalido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
       "name": "4. Panel: productos 🔒",
       "description": "Requiere haber ejecutado **1. Auth / Login**.",
       "item": [

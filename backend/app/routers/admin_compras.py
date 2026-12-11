@@ -1,7 +1,7 @@
 """HU033: compras de mercadería con comprobante (el stock entra solo por aquí o por ajustes con motivo)."""
 from datetime import date
 
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, UploadFile, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -14,13 +14,14 @@ router = APIRouter(prefix="/admin", tags=["admin: compras"], dependencies=[Depen
 
 
 @router.post("/compras", response_model=CompraOut, status_code=status.HTTP_201_CREATED)
-def registrar_compra(datos: CompraIn, usuario: Usuario = Depends(get_current_admin), db: Session = Depends(get_db)):
+def registrar_compra(datos: CompraIn, tareas: BackgroundTasks, usuario: Usuario = Depends(get_current_admin), db: Session = Depends(get_db)):
     """Guarda la compra y suma el stock de cada variante en una sola transacción.
     409 si ese comprobante del mismo proveedor ya existe (no se duplica el ingreso).
     409 con `detail = {"mensaje", "avisos"}` si hay un costo 0.00 o mayor al precio de venta y no llega
     `confirmar_avisos: true`. `sin_comprobante`: el sistema asigna el número SC-0001, SC-0002…
-    422 si una variante está desactivada o si la factura no trae RUC."""
-    return servicio.registrar_compra(db, datos, usuario.id)
+    422 si una variante está desactivada o si la factura no trae RUC.
+    HU022: si una variante agotada reingresa, avisa por correo (en segundo plano) a quienes la esperan."""
+    return servicio.registrar_compra(db, datos, usuario.id, tareas)
 
 
 @router.get("/compras", response_model=list[CompraResumen])

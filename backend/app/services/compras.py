@@ -3,7 +3,7 @@ movimiento de tipo «compra» (HU034), todo en una sola transacción: o entra la
 from datetime import date
 from decimal import Decimal
 
-from fastapi import HTTPException, status
+from fastapi import BackgroundTasks, HTTPException, status
 from sqlalchemy import Integer, cast, func, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
@@ -12,6 +12,7 @@ from app.models.compra import Compra, DetalleCompra, TipoComprobante
 from app.models.movimiento_stock import TipoMovimiento
 from app.models.variante import Variante
 from app.schemas.compra import CompraIn, CompraOut, CompraResumen, IngresoPorCompra, LineaCompraOut
+from app.services import avisame
 from app.services.movimientos import registrar_movimiento
 from app.services.productos import obtener_producto
 
@@ -56,7 +57,8 @@ def _avisos(datos: CompraIn, variantes: dict[int, Variante]) -> list[str]:
     return avisos
 
 
-def registrar_compra(db: Session, datos: CompraIn, usuario_id: int) -> CompraOut:
+def registrar_compra(db: Session, datos: CompraIn, usuario_id: int,
+                     tareas: BackgroundTasks | None = None) -> CompraOut:
     sin_comprobante = datos.tipo_comprobante == TipoComprobante.SIN_COMPROBANTE
     if not sin_comprobante and _existe_comprobante(db, datos):
         raise HTTPException(status.HTTP_409_CONFLICT, DUPLICADO)
@@ -91,9 +93,12 @@ def registrar_compra(db: Session, datos: CompraIn, usuario_id: int) -> CompraOut
     try:
         db.add(compra)
         db.flush()  # obtiene el id; el índice único frena un duplicado simultáneo
+        reingresan: set[int] = set()  # HU022: variantes que estaban en 0 y ahora tienen existencias
         for item in datos.items:
-            registrar_movimiento(db, item.variante_id, item.cantidad, TipoMovimiento.COMPRA,
-                                 compra_id=compra.id, usuario_id=usuario_id)
+            mov = registrar_movimiento(db, item.variante_id, item.cantidad, TipoMovimiento.COMPRA,
+                                       compra_id=compra.id, usuario_id=usuario_id)
+            if mov.saldo - mov.cantidad <= 0 < mov.saldo:
+                reingresan.add(item.variante_id)
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -101,6 +106,11 @@ def registrar_compra(db: Session, datos: CompraIn, usuario_id: int) -> CompraOut
     except Exception:
         db.rollback()
         raise
+    if reingresan and tareas is not None:
+        # HU022: ya con la compra confirmada; un fallo aquí jamás la revierte ni la rompe.
+        envios = avisame.preparar_avisos(db, sorted(reingresan))
+        if envios:
+            tareas.add_task(avisame.enviar_avisos, envios)
     return obtener_compra(db, compra.id)
 
 
