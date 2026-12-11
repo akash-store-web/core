@@ -676,6 +676,37 @@ La tarjeta más:
 
 ---
 
+## Público: avísame cuando vuelva (sin login, HU022)
+
+Para una variante agotada. Cuando una **compra** (HU033) la deja de 0 a más de 0, el sistema envía UN correo por Brevo a cada suscrita pendiente, con el nombre del producto y la variante, el enlace a la ficha (`{FRONTEND_URL}/catalogo/{producto_id}`) y el enlace de baja (`{FRONTEND_URL}/avisame/baja?token=...`). El envío ocurre después de confirmar la compra y en segundo plano: si Brevo falla solo se registra en el log, la compra no se toca. Los ajustes de stock no avisan.
+
+### `POST /avisame` → `201`
+```json
+{ "variante_id": 3, "correo": "clienta@ejemplo.com" }
+```
+```json
+{ "producto": "Roll-on de cuarzo", "variante": "Amatista" }
+```
+| Código | Cuándo |
+|---|---|
+| 201 | Suscrita (Escenario 1). El correo se guarda en minúsculas. |
+| 400 | La variante tiene existencias (E5). |
+| 404 | La variante no existe o su producto no está publicado. |
+| 409 | Ya estaba suscrita a esa variante, sin importar mayúsculas (E4); no duplica. |
+| 422 | Correo vacío, sin formato válido o de más de 254 caracteres (E3). |
+| 429 | Ese correo ya hizo 5 suscripciones hoy (día de Lima, UTC-5). |
+
+**E6 (un solo aviso):** al avisar, la suscripción queda `notificado = true` y no recibe más correos. Si la clienta vuelve a suscribirse, la misma fila se reactiva (`notificado = false`, `creado_en` nuevo) y responde 201 en lugar de 409; esa reactivación cuenta para el límite diario. Los enlaces de baja emitidos antes de reactivarla dejan de servir.
+
+### `POST /avisame/baja` → `200`
+```json
+{ "token": "<el de ?token= del enlace del correo>" }
+```
+```json
+{ "producto": "Roll-on de cuarzo", "variante": "Amatista" }
+```
+`404` si el token es inválido, manipulado, vencido (90 días) o ya usado (E7). El token es un JWT firmado con `JWT_SECRET` que identifica la suscripción; la baja **elimina** la fila, por eso no se puede reutilizar. Limitación: al darse de baja, esa suscripción deja de contar para el límite diario.
+
 ## Público: carrito (sin login, HU009)
 
 El carrito vive en el navegador (por ejemplo, en `localStorage`). Antes de mostrar el resumen del pedido y antes del checkout, valídenlo contra el stock real:

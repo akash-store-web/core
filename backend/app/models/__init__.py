@@ -1,3 +1,4 @@
+from app.models.aviso_reingreso import AvisoReingreso
 from app.models.categoria import Categoria
 from app.models.cliente import Cliente
 from app.models.compra import Compra, DetalleCompra

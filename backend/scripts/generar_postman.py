@@ -147,6 +147,19 @@ items = [
             query=[{"key": "distrito_id", "value": "{{distrito_id}}"}]),
         req("Tarifas de envío por costo (HU036)", "GET", "/envio/tarifas", publico=True, eventos=codigo(200)),
     ], publico=True),
+    carpeta("3b. Avísame (público, HU022)", "Sin login. Suscripción al aviso de reingreso y baja con el token del correo.", [
+        req("Suscribirse al aviso", "POST", "/avisame", {"variante_id": "{{variante_id}}", "correo": "clienta@ejemplo.com"},
+            "201 `{producto, variante}`. 409 ya registrada · 400 la variante tiene existencias · 404 no existe o no "
+            "está publicada · 422 correo inválido · 429 más de 5 suscripciones del correo hoy (día de Lima). "
+            "Con una variante con existencias responde 400; usa una agotada. " + ESCRIBE,
+            test('pm.test("Responde 201, 400 o 409", () => pm.expect([201, 400, 409]).to.include(pm.response.code));'),
+            publico=True),
+        req("Correo inválido (422)", "POST", "/avisame", {"variante_id": 1, "correo": "sin-arroba"},
+            "E3: el correo no tiene formato válido.", codigo(422), publico=True),
+        req("Darse de baja (token inválido, 404)", "POST", "/avisame/baja", {"token": "token-invalido"},
+            "E7: el token real llega en el enlace del correo (`?token=`). Inválido, manipulado, vencido o ya usado: 404.",
+            codigo(404), publico=True),
+    ], publico=True),
     carpeta("4. Panel: productos 🔒", "Requiere haber ejecutado **1. Auth / Login**.", [
         req("Categorías (desplegable)", "GET", "/admin/categorias", eventos=codigo(200)),
         req("Listado del panel", "GET", "/admin/productos", eventos=codigo(200),
