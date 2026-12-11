@@ -283,7 +283,8 @@ function CompraProducto({ ficha }) {
         agotado={agotado}
       />
 
-      {AVISAME_VISIBLE && <AvisameAgotada variantes={variantes} />}
+      {/* HU022: «Avísame» solo si hay variantes agotadas (E5) */}
+      {AVISAME_VISIBLE && <AvisameAgotada variantes={variantes} conSelector={conSelector} tipo={tipo} />}
 
       {aviso && (
         <p

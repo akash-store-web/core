@@ -666,3 +666,83 @@
   margin-top: 6px;
   padding-left: 18px;
 }
+
+/* ===== HU039: avisar a la clienta (envío o entrega) ===== */
+.AvisoClienta {
+  margin-bottom: 16px;
+  border-left: 4px solid var(--color-marron);
+}
+
+.AvisoClienta .PedidoAdmin__whatsapp {
+  align-self: flex-start;
+}
+
+.AvisoClienta__ayuda {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.AvisoClienta__campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.AvisoClienta__campo label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.AvisoClienta__opcional {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.AvisoClienta__campo input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-marmol-beige);
+  border-radius: 8px;
+  background-color: var(--color-blanco);
+  color: var(--color-negro-calido);
+  font-family: var(--font-ui);
+  font-size: 16px;
+}
+
+.AvisoClienta__campo input:focus {
+  border-color: var(--color-marron);
+  outline: 2px solid var(--color-marron);
+  outline-offset: 1px;
+}
+
+.AvisoClienta__previa {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: var(--color-marmol-claro);
+}
+
+.AvisoClienta__previaTitulo {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-marron);
+}
+
+/* pre-line respeta los saltos de línea del mensaje de WhatsApp */
+.AvisoClienta__mensaje {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .AvisoClienta__campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

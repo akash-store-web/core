@@ -64,3 +64,17 @@ export function armarMensajePedido(pedido) {
     ...(conDelivery && pedido.referencia ? [`Referencia: ${pedido.referencia}`] : []),
   ].join('\n');
 }
+
+// HU036 E4: distrito sin envío directo. Lleva lo que la clienta quería pedir para no empezar de cero.
+// productos: [{ cantidad, producto, variante }]
+export function armarMensajeSinCobertura({ distrito, productos = [] }) {
+  const donde = distrito ? `vivo en ${distrito}` : 'mi distrito no aparece en la lista de envíos';
+  const lista = productos.map((p) => {
+    const variante = p.variante && p.variante !== 'Única' ? ` (${p.variante})` : '';
+    return `• ${p.cantidad} × ${p.producto}${variante}`;
+  });
+  return [
+    `Hola, quiero hacer un pedido en Akash Store Perú, pero ${donde} y no tiene envío directo. ¿Podemos coordinar la entrega?`,
+    ...(lista.length > 0 ? ['', 'Lo que quiero pedir:', ...lista] : []),
+  ].join('\n');
+}

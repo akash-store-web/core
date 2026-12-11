@@ -11,6 +11,7 @@ import './PublicLayout.css';
 const ENLACES = [
   { to: '/', texto: 'Inicio', end: true },
   { to: '/catalogo', texto: 'Catálogo' },
+  { to: '/envios', texto: 'Envíos' }, // HU036 Esc. 2
 ];
 
 function PublicLayout() {

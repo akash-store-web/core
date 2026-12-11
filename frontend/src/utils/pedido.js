@@ -51,6 +51,14 @@ function errorDeNombre(valor, { etiqueta, min, max }) {
   return null;
 }
 
+// HU036 E4: opción del selector para un distrito que no está en la lista.
+export const DISTRITO_OTRO = 'otro';
+
+// HU036 E4: ¿el distrito elegido se queda sin envío directo? (sin cobertura o «no está en la lista»)
+export function sinEnvioDirecto(distritoId, distrito) {
+  return distritoId === DISTRITO_OTRO || Boolean(distrito && !distrito.con_cobertura);
+}
+
 /*
   E4 / E5: valida el formulario. Devuelve { campo: mensaje } solo con los campos que fallan.
   datos: { nombres, apellido_paterno, apellido_materno, celular, distritoId, direccion, referencia }
@@ -76,9 +84,11 @@ export function validarDatosPedido(datos, distritos = []) {
 
   const distrito = distritos.find((d) => d.id === Number(datos.distritoId));
   if (!datos.distritoId) errores.distrito = 'Elige tu distrito.';
-  else if (!distrito) errores.distrito = 'Elige un distrito de la lista.';
+  else if (datos.distritoId === DISTRITO_OTRO) {
+    errores.distrito = 'Aún no tenemos envío directo a tu distrito. Escríbenos por WhatsApp para coordinar la entrega.';
+  } else if (!distrito) errores.distrito = 'Elige un distrito de la lista.';
   else if (!distrito.con_cobertura) {
-    errores.distrito = `Aún no hacemos delivery a ${distrito.nombre}. Escríbenos por WhatsApp para coordinar.`;
+    errores.distrito = `Aún no tenemos envío directo a ${distrito.nombre}. Escríbenos por WhatsApp para coordinar la entrega.`;
   }
 
   const direccion = limpiarTexto(datos.direccion);
