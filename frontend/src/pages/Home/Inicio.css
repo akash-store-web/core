@@ -1,0 +1,550 @@
+/* ===== Página de Inicio (diseño «Inicio» de Claude Design) =====
+   Estilo editorial del diseño: líneas finas entre secciones, antetítulos numerados (I, II, III)
+   y fotos en un marco tipo lámina. Tipografías y colores: los del proyecto (index.css). */
+
+.Inicio {
+  --inicio-linea: color-mix(in srgb, var(--color-negro-calido) 16%, transparent);
+  --inicio-banda: color-mix(in srgb, var(--color-blanco) 45%, var(--color-marmol-claro));
+  color: var(--color-negro-calido);
+}
+
+/* ----- Piezas comunes ----- */
+.Inicio__antetitulo {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--color-marron);
+}
+
+.Inicio__subtitulo {
+  margin-top: 6px;
+  font-family: var(--font-title);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 1px;
+  color: var(--color-negro-calido);
+}
+
+.Inicio__parrafo {
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.Inicio__parrafo a {
+  color: var(--color-marron);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.Inicio__parrafo--centrado {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.Inicio__linea {
+  height: 1px;
+  border: 0;
+  background: var(--inicio-linea);
+}
+
+.Inicio__seccion {
+  padding: 56px 0;
+}
+
+.Inicio__encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+/* ----- Botones (pastilla, como el resto de la tienda) ----- */
+.Inicio__boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 1px solid var(--color-marron);
+  border-radius: 999px;
+  background-color: var(--color-marron);
+  color: var(--color-blanco);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.Inicio__boton:hover {
+  border-color: var(--color-negro-calido);
+  background-color: var(--color-negro-calido);
+}
+
+.Inicio__boton--secundario {
+  background-color: transparent;
+  color: var(--color-marron);
+}
+
+.Inicio__boton--secundario:hover {
+  border-color: var(--color-marron);
+  background-color: var(--color-marron);
+  color: var(--color-blanco);
+}
+
+.Inicio__boton--grande {
+  min-height: 52px;
+  margin-top: 8px;
+  padding: 0 36px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.Inicio__boton:focus-visible,
+.Inicio__enlace:focus-visible,
+.Inicio__intencion:focus-visible,
+.Inicio__categoria:focus-visible,
+.Inicio__marco:focus-visible {
+  outline: 2px solid var(--color-marron);
+  outline-offset: 3px;
+}
+
+/* ===== Portada ===== */
+.Inicio__portada {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+  padding: 24px 0 56px;
+}
+
+.Inicio__portadaTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.Inicio__titulo {
+  font-family: var(--font-title);
+  font-size: clamp(52px, 9vw, 92px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 1px;
+  color: var(--color-negro-calido);
+  text-wrap: balance;
+}
+
+/* El diseño resalta con cursiva; Bebas Neue no tiene cursiva, así que se resalta con el color */
+.Inicio__titulo em {
+  font-style: normal;
+  color: var(--color-marron);
+}
+
+.Inicio__entrada {
+  max-width: 52ch;
+  font-size: 17px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.Inicio__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* Foto en un marco tipo lámina: borde claro + línea fina */
+.Inicio__lamina {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.Inicio__marco {
+  display: block;
+  aspect-ratio: 1 / 1; /* casi todas las fotos reales son cuadradas (T-10) */
+  overflow: hidden;
+  border: 8px solid var(--color-blanco);
+  border-radius: var(--radio-tarjeta, 12px);
+  outline: 1px solid var(--inicio-linea);
+  background-color: var(--color-blanco);
+}
+
+.Inicio__marco img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  transition: transform 0.4s ease;
+}
+
+a.Inicio__marco:hover img {
+  transform: scale(1.03);
+}
+
+.Inicio__marco--cargando {
+  background: linear-gradient(90deg, var(--color-marmol-beige) 0%, var(--color-blanco) 50%, var(--color-marmol-beige) 100%);
+  background-size: 200% 100%;
+  animation: Inicio-brillo 1.4s ease-in-out infinite;
+}
+
+@keyframes Inicio-brillo {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.Inicio__pie {
+  font-size: 13px;
+  color: color-mix(in srgb, var(--color-negro-calido) 65%, transparent);
+}
+
+/* ===== I · Categorías ===== */
+.Inicio__categorias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  border-top: 1px solid var(--inicio-linea);
+  list-style: none;
+}
+
+.Inicio__categorias li {
+  display: flex;
+}
+
+.Inicio__categoria {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 22px 26px 0;
+  border-bottom: 1px solid var(--inicio-linea);
+  color: inherit;
+  text-decoration: none;
+}
+
+.Inicio__numero {
+  font-family: var(--font-title);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--color-marron);
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.15s;
+}
+
+.Inicio__categoriaNombre {
+  font-family: var(--font-title);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+}
+
+.Inicio__categoriaTexto {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.Inicio__precio {
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-marron);
+  font-variant-numeric: tabular-nums;
+}
+
+.Inicio__categoria:hover .Inicio__numero {
+  opacity: 1;
+}
+
+.Inicio__categoria:hover .Inicio__categoriaNombre {
+  color: var(--color-marron);
+}
+
+/* ===== II · Piedras (banda de ancho completo) ===== */
+.Inicio__banda {
+  /* El fondo llega de borde a borde sin crear scroll horizontal: una sombra enorme
+     pinta a los lados y clip-path recorta lo que sobra arriba y abajo. */
+  padding: 56px 0;
+  border-block: 1px solid var(--inicio-linea);
+  background-color: var(--inicio-banda);
+  box-shadow: 0 0 0 100vmax var(--inicio-banda);
+  clip-path: inset(0 -100vmax);
+  scroll-margin-top: 80px; /* el enlace «Conoce las piedras» no queda debajo de la cabecera fija */
+}
+
+.Inicio__banda .Inicio__encabezado {
+  max-width: 720px;
+}
+
+.Inicio__intenciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.Inicio__intencion {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--inicio-linea);
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--color-negro-calido);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.Inicio__intencion:hover {
+  border-color: var(--color-marron);
+}
+
+.Inicio__intencion[aria-pressed='true'] {
+  border-color: var(--color-marron);
+  background-color: var(--color-marron);
+  color: var(--color-blanco);
+}
+
+.Inicio__rankingCabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--inicio-linea);
+}
+
+.Inicio__rankingTitulo {
+  font-family: var(--font-title);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+.Inicio__piedras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+  list-style: none;
+}
+
+.Inicio__piedra {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--inicio-linea);
+  border-radius: var(--radio-tarjeta, 12px);
+  background-color: var(--color-blanco);
+}
+
+.Inicio__puesto {
+  font-family: var(--font-title);
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: var(--color-marron);
+  font-variant-numeric: tabular-nums;
+}
+
+.Inicio__piedraCabecera {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.Inicio__gema {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--inicio-linea);
+  border-radius: 50%;
+  background-color: var(--color-marmol-claro);
+  color: var(--color-marron);
+}
+
+.Inicio__piedraNombre {
+  font-family: var(--font-title);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.5px;
+}
+
+.Inicio__piedraTexto {
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.Inicio__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  list-style: none;
+}
+
+.Inicio__etiqueta {
+  padding: 4px 10px;
+  border: 1px solid var(--inicio-linea);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.Inicio__etiqueta--activa {
+  border-color: var(--color-marron);
+  color: var(--color-marron);
+  font-weight: 600;
+}
+
+.Inicio__mas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+  padding-top: 28px;
+}
+
+.Inicio__masTexto {
+  font-family: var(--font-title);
+  font-size: 28px;
+  letter-spacing: 0.5px;
+}
+
+.Inicio__enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--color-marron);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.Inicio__enlace:hover {
+  background-color: color-mix(in srgb, var(--color-marron) 8%, transparent);
+}
+
+/* ===== III · Antes de comprar ===== */
+.Inicio__avisos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.Inicio__aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 24px;
+  border-left: 1px solid var(--inicio-linea);
+}
+
+.Inicio__avisoTitulo {
+  font-family: var(--font-title);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+/* ===== Cierre ===== */
+.Inicio__cierre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 64px 0 24px;
+  border-top: 1px solid var(--inicio-linea);
+  text-align: center;
+}
+
+.Inicio__cierreIcono {
+  color: var(--color-marron);
+}
+
+.Inicio__cierreTitulo {
+  max-width: 16ch;
+  font-family: var(--font-title);
+  font-size: clamp(40px, 6vw, 60px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 1px;
+  text-wrap: balance;
+}
+
+/* ===== Tablet y escritorio ===== */
+@media (min-width: 768px) {
+  .Inicio__seccion,
+  .Inicio__banda {
+    padding: 72px 0;
+  }
+
+  .Inicio__subtitulo {
+    font-size: 48px;
+  }
+
+  .Inicio__encabezado--doble {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 24px 56px;
+  }
+
+  .Inicio__encabezado--doble .Inicio__parrafo {
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  .Inicio__avisos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+  }
+
+  .Inicio__cierre {
+    padding-top: 88px;
+  }
+}
+
+@media (min-width: 900px) {
+  .Inicio__portada {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 56px;
+    padding: 48px 0 72px;
+  }
+
+  .Inicio__lamina {
+    margin: 0 0 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Inicio__marco--cargando {
+    animation: none;
+  }
+
+  .Inicio__marco img {
+    transition: none;
+  }
+}
