@@ -52,7 +52,8 @@
 
 .ProductoCard__foto {
   position: relative;
-  aspect-ratio: 3 / 4; /* foto vertical, como la referencia y como las fotos reales (918×1200) */
+  /* T-10: cuadrado, como casi todas las fotos reales (713×713, 1200×1187…): así no hay barras */
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 12px;
   background-color: var(--color-blanco);

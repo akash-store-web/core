@@ -24,7 +24,7 @@ function ProductoCard({ producto }) {
             loading="lazy"
             decoding="async"
             width="300"
-            height="400"
+            height="300"
             onError={() => setFotoFallo(true)}
           />
           {!producto.disponible && <span className="ProductoCard__etiqueta">Agotado</span>}
