@@ -518,7 +518,7 @@ function FormularioPedido({ onConfirmado }) {
               const porAjustar = linea.estado === 'stock_insuficiente' || linea.estado === 'limite';
               return (
                 <li key={linea.variante_id} className={`Pedido__linea ${fuera ? 'Pedido__linea--fuera' : ''}`}>
-                  <img src={linea.foto || PLACEHOLDER} alt="" width="48" height="48" className="Pedido__foto" />
+                  <img src={linea.foto || PLACEHOLDER} alt="" width="48" height="48" loading="lazy" decoding="async" className="Pedido__foto" />
                   <div className="Pedido__lineaInfo">
                     <p className="Pedido__lineaNombre">{linea.producto}</p>
                     <p className="Pedido__lineaDetalle">

@@ -176,7 +176,7 @@ html:has(.CarritoPanel[open]) {
   margin-bottom: 10px;
   padding: 10px 12px;
   border-left: 3px solid var(--color-marron);
-  border-radius: 6px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marmol-claro);
   font-size: 13px;
   line-height: 1.5;
@@ -361,7 +361,7 @@ html:has(.CarritoPanel[open]) {
   grid-row: span 2;
   width: 72px;
   height: 72px;
-  border-radius: 6px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marmol-claro);
   object-fit: contain; /* foto completa (regla del proyecto) */
 }
@@ -566,7 +566,7 @@ html:has(.CarritoPanel[open]) {
 .Cantidad__campo:focus-visible {
   outline: 2px solid var(--color-marron);
   outline-offset: -2px;
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
 }
 
 .Cantidad--ocupado .Cantidad__control {

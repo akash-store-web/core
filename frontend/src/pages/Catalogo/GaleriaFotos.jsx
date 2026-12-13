@@ -66,6 +66,8 @@ function GaleriaFotos({ fotos, nombre }) {
           className={esGenerica(actual) ? 'Galeria__img--generica' : undefined}
           width="800"
           height="800"
+          fetchPriority={actual === 0 ? 'high' : 'auto'}
+          decoding="async"
           onLoad={(e) => medir(actual, e.currentTarget)}
           onError={() => marcarFallida(actual)}
         />
@@ -115,6 +117,7 @@ function GaleriaFotos({ fotos, nombre }) {
                   alt=""
                   className={esGenerica(i) ? 'Galeria__img--generica' : undefined}
                   loading="lazy"
+                  decoding="async"
                   width="72"
                   height="72"
                   onLoad={(e) => medir(i, e.currentTarget)}

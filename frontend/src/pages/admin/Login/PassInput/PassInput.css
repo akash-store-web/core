@@ -16,7 +16,7 @@
   height: 48px;
   padding: 0 48px 0 44px;
   border: 1px solid var(--color-marmol-beige);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   color: var(--color-negro-calido);
   font-family: var(--font-ui);

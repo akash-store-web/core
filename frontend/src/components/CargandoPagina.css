@@ -1,0 +1,80 @@
+/* T-11: espera mientras se descarga una sección diferida */
+.CargandoPagina {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60vh;
+  color: var(--color-marron);
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+/* Aparecen después de 0.3 s: si la carga es rápida, no se ve nada (sin parpadeo) */
+.CargandoPagina__punto,
+.CargandoPagina__texto {
+  opacity: 0;
+  animation: CargandoPagina-aparecer 0.2s ease 0.3s forwards;
+}
+
+.CargandoPagina__punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--color-marron);
+  animation:
+    CargandoPagina-aparecer 0.2s ease 0.3s forwards,
+    CargandoPagina-latido 1s ease-in-out 0.3s infinite;
+}
+
+@keyframes CargandoPagina-aparecer {
+  to { opacity: 1; }
+}
+
+@keyframes CargandoPagina-latido {
+  50% { transform: scale(0.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .CargandoPagina__punto {
+    animation: CargandoPagina-aparecer 0.2s ease 0.3s forwards;
+  }
+}
+
+/* Error al descargar una sección (ErrorCarga.jsx) */
+.CargandoPagina--error {
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 16px;
+  color: var(--color-negro-calido);
+  text-align: center;
+}
+
+.CargandoPagina__titulo {
+  font-weight: 700;
+  color: var(--color-marron);
+}
+
+.CargandoPagina__boton {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 24px;
+  border: 1px solid var(--color-marron);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-marron);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.CargandoPagina__boton:hover {
+  background-color: var(--color-marron);
+  color: var(--color-blanco);
+}
+
+.CargandoPagina__boton:focus-visible {
+  outline: 2px solid var(--color-marron);
+  outline-offset: 2px;
+}

@@ -1,7 +1,7 @@
 .RecuperarMensaje {
   margin: 16px 0;
   padding: 16px;
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marmol-claro);
   border: 1px solid var(--color-marmol-beige);
   font-size: 15px;

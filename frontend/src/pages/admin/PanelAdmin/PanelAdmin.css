@@ -20,7 +20,7 @@
   height: 44px;
   padding: 0 18px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marron);
   color: var(--color-blanco);
   font-family: var(--font-ui);
@@ -38,7 +38,7 @@
   height: 40px;
   padding: 0 14px;
   border: 1px solid var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background: transparent;
   color: var(--color-marron);
   font-family: var(--font-ui);
@@ -59,7 +59,7 @@
   margin-bottom: 16px;
   padding: 12px 16px;
   border: 1px solid var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   font-size: 14px;
   line-height: 1.5;
@@ -86,7 +86,7 @@
   height: 44px;
   padding: 0 12px;
   border: 1px solid var(--color-marmol-beige);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   color: var(--color-negro-calido);
   font-family: var(--font-ui);
@@ -133,7 +133,7 @@
 .ProductoFoto {
   width: 72px;
   height: 72px;
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marmol-beige);
   object-fit: cover;
 }
@@ -203,6 +203,13 @@
   background-color: var(--color-marmol-beige);
   cursor: pointer;
   transition: background-color 0.2s;
+}
+
+/* T-11: el interruptor se ve de 48×28, pero se puede tocar en un área de 64×44 */
+.Interruptor::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
 }
 
 .Interruptor--on {
@@ -284,7 +291,7 @@
   width: 44px;
   height: 44px;
   border: 1px solid var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background: transparent;
   color: var(--color-marron);
   font-size: 22px;
@@ -305,7 +312,7 @@
   width: 64px;
   height: 44px;
   border: 1px solid var(--color-marmol-beige);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   color: var(--color-negro-calido);
   font-family: var(--font-ui);

@@ -226,7 +226,7 @@
 .Ficha__nota {
   padding: 12px 14px;
   border-left: 3px solid var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   font-size: 14px;
   line-height: 1.5;
@@ -378,7 +378,7 @@ a.Catalogo__boton {
 }
 
 .Selector__agotada {
-  font-size: 11px;
+  font-size: 12px; /* T-11: mínimo legible */
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;

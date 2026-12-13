@@ -3,8 +3,10 @@
 }
 
 .FormVolver {
-  display: inline-block;
-  margin-bottom: 8px;
+  /* T-11: zona táctil de 44px de alto (antes 17px) */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--color-marron);
   font-size: 14px;
 }
@@ -64,7 +66,7 @@
   min-height: 48px;
   padding: 10px 12px;
   border: 1px solid var(--color-marmol-beige);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   color: var(--color-negro-calido);
   font-family: var(--font-ui);
@@ -128,7 +130,7 @@
   align-items: center;
   gap: 10px;
   padding: 4px;
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
 }
 
 .FotosAcciones.campo-invalido {
@@ -158,7 +160,7 @@
 .FotoItem img {
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marmol-beige);
   object-fit: cover;
 }
@@ -183,9 +185,10 @@
 
 .FotoBotones button,
 .VarianteFormTitulo button {
-  padding: 6px 10px;
+  min-height: 40px; /* T-11: antes 29px, difícil de tocar en el celular */
+  padding: 6px 12px;
   border: 1px solid var(--color-marmol-beige);
-  border-radius: 4px;
+  border-radius: 8px;
   background: transparent;
   color: var(--color-marron);
   font-family: var(--font-ui);
@@ -229,7 +232,7 @@
   height: 48px;
   padding: 0 24px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marron);
   color: var(--color-blanco);
   font-family: var(--font-ui);
@@ -253,7 +256,7 @@
   height: 44px;
   padding: 0 16px;
   border: 1px solid var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background: transparent;
   color: var(--color-marron);
   font-family: var(--font-ui);
@@ -274,6 +277,11 @@
 
 .FormCancelar {
   align-self: center;
+  /* T-11: zona táctil de 44px de alto (antes 17px) */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
   color: var(--color-marron);
   font-size: 14px;
 }
@@ -286,7 +294,7 @@
 .FormErrorGeneral {
   padding: 12px 16px;
   border: 1px solid var(--color-error);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   color: var(--color-error);
   font-size: 14px;
@@ -331,7 +339,7 @@
   min-height: 44px;
   padding: 10px 12px;
   border: 1px dashed var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marmol-claro);
   font-size: 16px;
   font-weight: 600;
@@ -358,7 +366,7 @@
 .ExistenciasAviso {
   padding: 10px 12px;
   border-left: 4px solid var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marmol-claro);
   font-size: 14px;
   line-height: 1.4;
@@ -384,7 +392,7 @@
 }
 /* HU008: selector de intenciones por variante */
 .IntencionesForm {
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--color-marmol-beige);
   border-radius: 8px;
   padding: 0.75rem;
   margin: 0 0 1rem;
@@ -400,14 +408,18 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.3rem 0.7rem;
-  border: 1px solid #bdbdbd;
+  border: 1px solid var(--color-marmol-beige);
   border-radius: 999px;
   cursor: pointer;
   font-size: 0.9rem;
+  min-height: 40px; /* T-11: zona táctil */
 }
+/* T-11: antes morado (#7e57c2), fuera de la paleta; ahora igual que las intenciones de la ficha */
 .IntencionOpcion--marcada {
-  background: #ede7f6;
-  border-color: #7e57c2;
+  background: var(--color-marmol-claro);
+  border-color: var(--color-marron);
+  color: var(--color-marron);
+  font-weight: 600;
 }
 .IntencionOpcion:has(input:disabled) {
   opacity: 0.5;

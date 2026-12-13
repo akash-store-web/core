@@ -67,7 +67,7 @@
 
 .AdminNav__titulo {
   margin: 0 12px 6px;
-  font-size: 11px;
+  font-size: 12px; /* T-11: mínimo legible */
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;

@@ -65,7 +65,20 @@
   height: 100%;
   /* "contain" muestra la foto completa sin recortarla (Escenario 2) */
   object-fit: contain;
-  transition: transform 0.4s ease;
+  /* T-11: aparece con un fundido cuando termina de descargar */
+  opacity: 0;
+  transition: transform 0.4s ease, opacity 0.3s ease;
+}
+
+.ProductoCard__foto img.ProductoCard__img--lista {
+  opacity: 1;
+}
+
+/* T-11: mientras la foto descarga, el marco muestra el mismo brillo que los esqueletos */
+.ProductoCard__foto--cargando {
+  background: linear-gradient(90deg, var(--color-marmol-beige) 0%, var(--color-blanco) 50%, var(--color-marmol-beige) 100%);
+  background-size: 200% 100%;
+  animation: Esqueleto-brillo 1.4s ease-in-out infinite;
 }
 
 /* La imagen genérica (AKASH-74) sí puede recortarse por los lados para llenar el marco */
@@ -85,7 +98,7 @@
   border-radius: 999px;
   background-color: var(--color-negro-calido);
   color: var(--color-blanco);
-  font-size: 11px;
+  font-size: 12px; /* T-11: mínimo legible */
   font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -147,7 +160,7 @@
 .Esqueleto {
   display: block;
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--radio-campo);
 }
 
 .Esqueleto--texto {
@@ -166,6 +179,7 @@
 /* Quien desactivó las animaciones en su sistema no ve el brillo */
 @media (prefers-reduced-motion: reduce) {
   .ProductoCard--esqueleto .ProductoCard__foto,
+  .ProductoCard__foto--cargando,
   .Esqueleto {
     animation: none;
   }
