@@ -36,7 +36,7 @@
 .Pedidos__aviso {
   padding: 10px 12px;
   border-left: 3px solid var(--color-marron);
-  border-radius: 6px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   font-size: 14px;
 }

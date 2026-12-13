@@ -15,7 +15,7 @@
   min-height: 48px;
   padding: 10px 12px;
   border: 1px solid var(--color-marmol-beige);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   color: var(--color-negro-calido);
   font-family: var(--font-ui);
@@ -34,7 +34,7 @@
   width: 100%;
   padding: 10px;
   border: 1px dashed var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-marmol-claro);
   font-family: var(--font-ui);
   font-size: 14px;
@@ -49,7 +49,7 @@
   margin-left: 6px;
   padding: 4px 10px;
   border: 1px solid var(--color-marmol-beige);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background: transparent;
   color: var(--color-marron);
   font-size: 12px;
@@ -75,7 +75,7 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--color-marmol-beige);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   color: var(--color-negro-calido);
   font-family: var(--font-ui);

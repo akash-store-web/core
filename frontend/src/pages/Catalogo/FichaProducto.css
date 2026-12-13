@@ -34,7 +34,8 @@
 
 .Galeria__principal {
   position: relative;
-  aspect-ratio: 3 / 4;
+  /* T-10: la proporción de la foto actual (la pone GaleriaFotos.jsx); así no quedan barras */
+  aspect-ratio: var(--proporcion, 1);
   overflow: hidden;
   border-radius: 16px;
   background-color: var(--color-blanco);
@@ -130,7 +131,7 @@
 .Galeria__miniatura {
   display: block;
   width: 64px;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   padding: 0;
   overflow: hidden;
   border: 2px solid transparent;
@@ -145,7 +146,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  /* La miniatura solo sirve para elegir: llena el cuadro (la foto completa se ve arriba) */
+  object-fit: cover;
 }
 
 .Galeria__miniatura:hover {
@@ -224,7 +226,7 @@
 .Ficha__nota {
   padding: 12px 14px;
   border-left: 3px solid var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   background-color: var(--color-blanco);
   font-size: 14px;
   line-height: 1.5;
@@ -376,7 +378,7 @@ a.Catalogo__boton {
 }
 
 .Selector__agotada {
-  font-size: 11px;
+  font-size: 12px; /* T-11: mínimo legible */
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -491,9 +493,10 @@ a.Catalogo__boton {
     top: 96px; /* debajo de la cabecera fija */
     justify-self: center;
     width: 100%;
-    /* Foto + miniaturas caben en la ventana: el ancho máximo sale del alto disponible (3:4) */
-    max-width: calc((100vh - 290px) * 0.75);
-    max-width: calc((100dvh - 290px) * 0.75);
+    /* Foto + miniaturas caben en la ventana: el ancho máximo sale del alto disponible
+       y de la proporción de la foto actual (una vertical queda más angosta) */
+    max-width: calc((100vh - 290px) * var(--proporcion, 1));
+    max-width: calc((100dvh - 290px) * var(--proporcion, 1));
     min-width: 320px;
   }
 

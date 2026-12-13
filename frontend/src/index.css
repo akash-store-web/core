@@ -8,6 +8,15 @@
   /* Provisional: la guía de estilos no define color de error. Confirmar con diseño. */
   --color-error: #B3261E;
 
+  /* T-11: colores de estado (semáforo del dashboard), antes escritos a mano en cada archivo */
+  --color-exito: #2E7D32;
+  --color-alerta: #E0A100;
+  --color-alerta-texto: #8A6400; /* el ámbar puro no se lee bien como texto sobre blanco */
+
+  /* T-11: esquinas. Campos y botones rectos: 8px; tarjetas: 12px; botones redondeados: 999px */
+  --radio-campo: 8px;
+  --radio-tarjeta: 12px;
+
   --font-title: 'Bebas Neue', sans-serif;
   --font-ui: 'Inter', sans-serif;
 }
@@ -16,6 +25,12 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+/* T-11: casillas, radios e interruptores nativos con el color de la marca (antes, azul del navegador) */
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-marron);
 }
 
 body {

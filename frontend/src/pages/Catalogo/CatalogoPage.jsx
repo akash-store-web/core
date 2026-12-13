@@ -369,9 +369,10 @@ function CatalogoPage() {
               </div>
             ) : (
               <ul className="Catalogo__grilla">
-                {visibles.map((producto) => (
+                {/* T-11: la primera fila (hasta 4 columnas) carga con prioridad; el resto, al acercarse */}
+                {visibles.map((producto, posicion) => (
                   <li key={producto.id}>
-                    <ProductoCard producto={producto} />
+                    <ProductoCard producto={producto} prioridad={posicion < 4} />
                   </li>
                 ))}
               </ul>

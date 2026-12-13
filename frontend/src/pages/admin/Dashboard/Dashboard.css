@@ -24,8 +24,8 @@
   white-space: nowrap;
 }
 
-.KpiTarjeta--verde { border-left-color: #2E7D32; }
-.KpiTarjeta--ambar { border-left-color: #E0A100; }
+.KpiTarjeta--verde { border-left-color: var(--color-exito); }
+.KpiTarjeta--ambar { border-left-color: var(--color-alerta); }
 .KpiTarjeta--rojo { border-left-color: var(--color-error); }
 
 .KpiSemaforo {
@@ -43,8 +43,8 @@
   background-color: currentColor;
 }
 
-.KpiTarjeta--verde .KpiSemaforo { color: #2E7D32; }
-.KpiTarjeta--ambar .KpiSemaforo { color: #8A6400; }
+.KpiTarjeta--verde .KpiSemaforo { color: var(--color-exito); }
+.KpiTarjeta--ambar .KpiSemaforo { color: var(--color-alerta-texto); }
 .KpiTarjeta--rojo .KpiSemaforo { color: var(--color-error); }
 
 .KpiDetalle {
@@ -220,7 +220,7 @@
   height: 40px;
   padding: 0 8px;
   border: 1px solid var(--color-marron);
-  border-radius: 4px;
+  border-radius: var(--radio-campo);
   font: inherit;
   text-align: right;
 }

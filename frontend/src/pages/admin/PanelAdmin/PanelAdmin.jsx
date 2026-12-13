@@ -282,10 +282,15 @@ function PanelAdmin() {
       <ul className="ProductoLista">
         {productos.map((p) => (
           <li key={p.id} className="ProductoItem">
+            {/* T-11: la lista puede ser larga; cada foto se pide al acercarse a la pantalla */}
             <img
               className="ProductoFoto"
               src={p.foto_principal}
               alt=""
+              loading="lazy"
+              decoding="async"
+              width="72"
+              height="72"
               onError={(e) => {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = '/placeholder-producto.webp';

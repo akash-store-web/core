@@ -748,7 +748,7 @@ function ProductoForm() {
             <ul className="FotosLista">
               {fotos.map((foto, indice) => (
                 <li key={foto.id} className="FotoItem">
-                  <img src={foto.url} alt={`Foto ${indice + 1}`} />
+                  <img src={foto.url} alt={`Foto ${indice + 1}`} decoding="async" />
                   {indice === 0 && <span className="FotoPrincipal">Principal</span>}
                   {foto.file && esEdicion && <span className="FotoNueva">Nueva</span>}
                   {foto.esEscala && <span className="FotoEscala">Foto con mano (escala)</span>}

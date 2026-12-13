@@ -387,6 +387,7 @@
 
 .FiltroPrecio__entrada input {
   flex: 1;
+  align-self: stretch; /* T-11: todo el alto de la caja es tocable */
   width: 100%;
   min-width: 0;
   border: 0;
