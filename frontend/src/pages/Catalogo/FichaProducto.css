@@ -401,14 +401,6 @@ a.Catalogo__boton {
   background-color: var(--color-blanco);
 }
 
-.Propiedades__titulo {
-  margin-bottom: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  color: var(--color-marron);
-}
-
 .Propiedades p {
   font-size: 14px;
   line-height: 1.5;

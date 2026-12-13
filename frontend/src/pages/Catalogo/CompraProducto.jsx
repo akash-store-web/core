@@ -229,10 +229,11 @@ function CompraProducto({ ficha }) {
       {/* Escenario 3: propiedades de la variante elegida (se anuncian al cambiar) */}
       <div className="Compra__propiedades" aria-live="polite">
         {elegida?.propiedades ? (
-          <section className="Propiedades" aria-labelledby="propiedades-titulo">
-            <h2 id="propiedades-titulo" className="Propiedades__titulo">
-              {conSelector ? `Propiedades atribuidas · ${elegida.nombre}` : 'Propiedades atribuidas'}
-            </h2>
+          // AKASH-241: sin rótulo visible; el nombre solo queda para lectores de pantalla.
+          <section
+            className="Propiedades"
+            aria-label={conSelector ? `Propiedades · ${elegida.nombre}` : 'Propiedades'}
+          >
             <p>{elegida.propiedades}</p>
           </section>
         ) : (
